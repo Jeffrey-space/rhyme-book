@@ -1,0 +1,7 @@
+# Personal files that shouldn't end up in the repo
+.DS_Store
+Thumbs.db
+private/
+
+# Local tool settings
+.claude/

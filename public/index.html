@@ -2,11 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rhyme book</title>
-<meta name="claude:search" content="A songwriting app for writing lyrics and finding rhymes. You keep a library of songs, write in an editor with line numbers, syllable counts and colour-coded rhyme groups, and get perfect, near and multi-syllable rhymes plus line ideas you can star as favourites. It has a dark studio mode and a phone layout with bottom tabs. Also known as a rhyming dictionary or lyric notebook.">
+<meta name="claude:search" content="A songwriting app for writing lyrics and finding rhymes. You keep a library of songs, write in an editor with line numbers, syllable counts and colour-coded rhyme groups, and get perfect, near and multi-syllable rhymes you can star as favourites. It has a dark studio mode and a phone layout with bottom tabs. Also known as a rhyming dictionary or lyric notebook.">
+<meta name="theme-color" content="#ff4f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rhyme book">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f3f1,#0f0f11);--panel:light-dark(#ffffff,#18181b);--ink:light-dark(#141416,#ededee);
@@ -17,7 +26,7 @@ html.studio{color-scheme:dark;--bg:#09090b;--panel:#121215;--ink:#f1f1f3;--soft:
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(1.5vw,14px);background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(1.5vw,14px);padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font:700 17px Inter Tight,Inter,sans-serif;white-space:nowrap}
 .brand svg{flex:none}
 .grow{flex:1}
@@ -31,6 +40,7 @@ button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
 button.pri:hover{filter:brightness(.95)}
 button.sm{min-height:32px;font-size:13px;padding:0 10px}
+button.link{border:0;background:none;padding:0;min-height:0;color:var(--ink);text-decoration:underline;font-size:inherit}
 button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #save{font-size:13px;color:var(--soft);white-space:nowrap}
@@ -51,6 +61,7 @@ button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-co
 #list small{color:var(--soft);font-size:12px}
 #list .none{color:var(--soft);padding:16px 10px;font-size:14px}
 #mode{padding:10px 14px;border-top:1px solid var(--line);margin:0;font-size:12.5px}
+#mode[data-state=wait]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d97706;margin-right:6px;vertical-align:1px}
 /* editor */
 .ed{display:grid;grid-template-columns:76px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .ed[hidden],#edEmpty[hidden]{display:none}
@@ -77,6 +88,7 @@ textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 #res{padding:6px 14px 16px;overflow:auto;flex:1}
 #target{font:600 20px Inter Tight,Inter,sans-serif;margin:10px 0 2px}
 #status{font-size:13px;color:var(--soft);min-height:1.4em;margin:0}
+#status a{color:inherit}
 h3.g{font:600 12px Inter,sans-serif;color:var(--soft);margin:16px 0 8px;display:flex;gap:6px}
 h3.g span{font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -104,11 +116,22 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
 #modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);z-index:30;padding:16px}
 #modal[hidden]{display:none}
-#modal div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:380px;width:100%}
+#modal>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:380px;width:100%}
 #modal h3{margin:0 0 6px;font:700 18px Inter Tight,Inter,sans-serif}
 #modal p{margin:0 0 16px;color:var(--soft)}
 #modal .row{display:flex;gap:8px;justify-content:flex-end}
 button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
+/* sign-in */
+#signin{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#signin[hidden]{display:none}
+#sf{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 24px;width:100%;max-width:380px;display:grid;gap:14px}
+#sf .brand{font-size:20px}
+#sf h2{font:700 26px/1.1 Inter Tight,Inter,sans-serif;margin:6px 0 0}
+#sf p{margin:0;color:var(--soft)}
+#sf label{display:grid;gap:4px;font-weight:500;font-size:14px}
+#sf input{min-height:44px}
+#sf button{min-height:44px}
+#serr{color:#d92d20;font-size:14px;min-height:1.2em}
 .tabs{display:none}
 #libBtn{display:none}
 .icon{padding:0 10px}
@@ -122,9 +145,10 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
 }
 /* phone: one pane at a time with bottom tabs */
 @media(max-width:759px){
- .bar{padding:8px 12px}
+ .bar{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}
  .brand span,.hs{display:none}
- #title{order:5;width:100%;flex-basis:100%}
+ #title{order:5;flex:1 1 auto;width:auto;min-width:62%}
+ #save{order:6}
  .app{grid-template-columns:minmax(0,1fr);padding:10px 10px calc(76px + env(safe-area-inset-bottom,0px));min-height:0}
  #libBtn{display:none}
  #lib{position:static;transform:none;width:auto;border-radius:12px}
@@ -182,6 +206,17 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
 </nav>
 <div id="scrim"></div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div><h3 id="mTitle">Delete song?</h3><p>This removes the song and its lyrics. It can't be undone.</p><div class="row"><button id="mNo" type="button">Cancel</button><button id="mYes" class="danger" type="button">Delete</button></div></div></div>
+<div id="signin" hidden>
+ <form id="sf">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#ff4f3a"/><path d="M8 17.5V8.5l10-2v9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.2" fill="#fff"/><circle cx="16.5" cy="15.5" r="2.2" fill="#fff"/></svg>Rhyme book</div>
+  <h2>Sign in</h2>
+  <p>Your songs and starred words sync between your phone and computer.</p>
+  <label>Email<input id="em" type="email" autocomplete="username" required></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <p id="serr" role="alert"></p>
+  <button class="pri" id="sbtn" type="submit">Sign in</button>
+ </form>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -193,8 +228,16 @@ const COLORS=['#ff4f3a','#2f6fed','#16a34a','#d97706','#9333ea','#0891b2','#db27
 const STAR='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const SAMPLE='Drove out past the county line tonight\nHeadlights cutting through the rain\nEvery song on the radio feels right\nBut none of them can say your name\n\nYou left a candle burning in the hall';
 const EMPTY='<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Pick a word in your lyrics, or type one above.<br><kbd>Ctrl</kbd> + <kbd>Enter</kbd> rhymes your last line.</div>';
+const CFG=window.RB_CONFIG||{};
+const IN_CLAUDE=!!window.claude?.use;
 
-// rhyme + syllable heuristics
+// local storage helpers (every call may throw in private modes)
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const lsJson=k=>{try{return JSON.parse(lsGet(k)||'null')}catch{return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch{}};
+
+// rhyme + syllable heuristics (rhyme-scheme letters and the offline word list)
 const norm=w=>w.toLowerCase().replace(/[^a-z]/g,'')
  .replace(/ight$/,'ite').replace(/igh$/,'i').replace(/ain$/,'ane').replace(/ay$/,'ai').replace(/ey$/,'ai')
  .replace(/eigh/,'ai').replace(/ow$/,'o').replace(/oe$/,'o').replace(/ire$/,'ier').replace(/yre$/,'ier').replace(/ame$/,'aim')
@@ -208,22 +251,22 @@ const lineSyl=l=>(String(l).match(/[A-Za-z']+/g)||[]).reduce((a,w)=>a+syl(w),0);
 const WORDS='night light tight fight bright right sight white bite kite write flight might sky high fly lie cry why goodbye try die eye by rain pain chain again plain lane train vain name shame flame same game frame came blame claim fire desire higher wire tire liar choir hall fall call all wall small crawl ball heart start apart part dark spark art love above glove dove time line mine shine sign fine wine divine design free me see be sea tree key away stay day way say play gray okay pray stray alone stone home phone known bone grown own tonight alright gone on song long strong wrong along belong door more floor shore before war road cold gold told old hold soul roll whole control slow go know show glow snow below though dream seem team stream gleam beam ride side pride inside wide tide hide cried denied burn turn learn return yearn town down crown around ground sound found drown lost cost frost crossed tears years fears clear near here dear disappear'.split(' ');
 const localRhymes=w=>{const k=key(w),lw=w.toLowerCase();return[...new Set(WORDS.filter(x=>x!==lw&&key(x)===k))]};
 
-// state
-let db=null,base=null,mem=true,loaded=false,cur=null,pend=null,timer=null,chain=Promise.resolve(),restoreDraft=null;
+// app state
+let store=null,loaded=false,cur=null,pend=null,timer=null,restoreDraft=null;
 const songs=new Map(),favs=new Map(),local=new Set();
 let hist=[],filter='All',last=null,claude=null,ctrl=null;
 const cs=()=>cur?songs.get(cur):null;
 const pickLatest=()=>[...songs.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]?.id||null;
 const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const phone=()=>matchMedia('(max-width:759px)').matches;
+const songData=s=>({title:s.title||'',style:s.style||'Pop',lyrics:s.lyrics||'',updated:s.updated||Date.now()});
 
-const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const setSave=t=>{$('save').textContent=t};
 
-// studio mode
-const setStudio=on=>{document.documentElement.classList.toggle('studio',on);$('studio').setAttribute('aria-pressed',String(on));try{localStorage.setItem('rb-studio',on?'1':'')}catch{}};
-let s0=false;try{s0=!!localStorage.getItem('rb-studio')}catch{}
-setStudio(s0);
+// studio mode (a per-device preference)
+const setStudio=on=>{document.documentElement.classList.toggle('studio',on);$('studio').setAttribute('aria-pressed',String(on));lsSet('rb-studio',on?'1':'')};
+setStudio(!!lsGet('rb-studio'));
 $('studio').onclick=()=>setStudio(!document.documentElement.classList.contains('studio'));
 
 // panes
@@ -233,7 +276,7 @@ $('libBtn').onclick=()=>pane(document.body.dataset.pane==='songs'?'write':'songs
 $('scrim').onclick=()=>pane('write');
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
 
-// gutter
+// gutter: line numbers, rhyme groups, syllables
 const sync=()=>{$('gutIn').style.transform=`translateY(${-ta.scrollTop}px)`};
 const draw=()=>{const L=ta.value.split('\n');const keys=L.map(l=>{const w=lastWord(l);return w?key(w):null});
  const cnt={};keys.forEach(k=>k&&(cnt[k]=(cnt[k]||0)+1));const map={};let next=0;
@@ -256,22 +299,21 @@ $('find').addEventListener('input',renderList);
 
 const showEditor=()=>{const s=cs();$('ed').hidden=!s;$('edEmpty').hidden=!!s;
  $('emptyMsg').textContent=loaded?(songs.size?'Pick a song from your list, or start a new one.':'Your songs live here. Start one from scratch or from a sample verse.'):'Loading your songs…';
+ for(const id of['new','new2','sample'])$(id).disabled=!loaded;
  if(s){if(ta.value!==s.lyrics)ta.value=s.lyrics||'';$('title').value=s.title||'';$('style').value=s.style||'Pop'}else{ta.value='';$('title').value=''}
  for(const id of['title','style','rsel','del','undo'])$(id).disabled=!s;draw()};
 const open=id=>{flush();cur=id;hist=[];ta.scrollTop=0;showEditor();renderList()};
 
-// saving
-const flush=()=>{clearTimeout(timer);if(!pend)return;const s=songs.get(pend);pend=null;if(!s)return;
- if(mem){setSave('Preview · not saved');return}
- const data={title:s.title||'',style:s.style||'Pop',lyrics:s.lyrics||'',updated:s.updated||Date.now()};setSave('Saving…');
- chain=chain.then(()=>db.doc(base+'/'+s.id).set(data)).then(()=>{if(!pend)setSave('Saved')},()=>{if(!pend)pend=s.id;setSave('Not saved');toast("Couldn't save. It will retry on your next edit.")})};
+// saving: edits wait 0.7 s, then the whole song is written
+const flush=()=>{clearTimeout(timer);if(!pend||!store)return;const s=songs.get(pend);pend=null;if(!s)return;setSave('Saving…');
+ Promise.resolve(store.saveSong(s)).then(r=>{if(!pend)setSave(r==='queued'?'Offline · will sync':'Saved')},()=>{if(!pend)pend=s.id;setSave('Not saved');toast("Couldn't save. It will retry on your next edit.")})};
 const change=patch=>{const s=cs();if(!s)return;Object.assign(s,patch,{updated:Date.now()});pend=s.id;setSave('Editing…');clearTimeout(timer);timer=setTimeout(flush,700);renderList()};
 ta.addEventListener('input',()=>{change({lyrics:ta.value});draw()});
 $('title').addEventListener('input',()=>change({title:$('title').value}));
 $('style').addEventListener('change',()=>change({style:$('style').value}));
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
-const create=(lyrics,title,style)=>{const id=newId();const s={id,title:title||'Untitled song',style:style||'Pop',lyrics:lyrics||'',updated:Date.now()};
+const create=(lyrics,title,style)=>{if(!store)return;const id=newId();const s={id,title:title||'Untitled song',style:style||'Pop',lyrics:lyrics||'',updated:Date.now()};
  songs.set(id,s);local.add(id);open(id);pend=id;flush();pane('write');if(!phone())ta.focus();if(!lyrics){$('title').select();$('title').focus()}};
 $('new').onclick=()=>create('');$('new2').onclick=()=>create('');
 $('sample').onclick=()=>create(SAMPLE,'County Line','Country');
@@ -280,7 +322,7 @@ $('del').onclick=()=>{const s=cs();if(!s)return;$('mTitle').textContent=`Delete 
 $('mNo').onclick=()=>{$('modal').hidden=true};
 $('mYes').onclick=()=>{const id=cur;$('modal').hidden=true;if(pend===id){pend=null;clearTimeout(timer)}
  songs.delete(id);local.delete(id);cur=pickLatest();hist=[];showEditor();renderList();toast('Song deleted');
- if(!mem)chain=chain.then(()=>db.doc(base+'/'+id).delete()).catch(()=>toast("Couldn't delete the song"))};
+ Promise.resolve(store?.delSong(id)).catch(()=>toast("Couldn't delete the song"))};
 
 // edit helpers
 const insert=t=>{if(!cs())return;hist.push(ta.value);const s=ta.selectionStart,e=ta.selectionEnd;const pre=ta.value.slice(0,s);const sp=pre&&!/\s$/.test(pre)?' ':'';
@@ -291,16 +333,16 @@ $('copy').onclick=async()=>{const s=cs();if(!s)return;try{await navigator.clipbo
 
 // favourites
 const favKey=w=>String(w).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'word';
-const toggleFav=(w,forW)=>{const k=favKey(w);
- if(favs.has(k)){favs.delete(k);toast(`Removed “${w}”`);if(!mem)db.doc(base+'/lists/favs/'+k).delete().catch(()=>toast("Couldn't update saved words"))}
- else{const f={word:w,rhymeFor:forW||'',at:Date.now()};favs.set(k,f);toast(`Saved “${w}”`);if(!mem)db.doc(base+'/lists/favs/'+k).set(f).catch(()=>toast("Couldn't save the word"))}
+const toggleFav=(w,forW)=>{if(!store)return;const k=favKey(w);
+ if(favs.has(k)){favs.delete(k);toast(`Removed “${w}”`);Promise.resolve(store.setFav(k,null)).catch(()=>toast("Couldn't update saved words"))}
+ else{const f={word:w,rhymeFor:forW||'',at:Date.now()};favs.set(k,f);toast(`Saved “${w}”`);Promise.resolve(store.setFav(k,f)).catch(()=>toast("Couldn't save the word"))}
  refresh()};
 
 // results
 const FILTERS=[['All','All'],['Perfect','Perfect'],['Near','Near'],['Multi','Multi-syllable'],['Lines','Line ideas'],['Saved','Saved']];
-const drawSeg=()=>{$('seg').innerHTML=FILTERS.map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}">${l}${f==='Saved'&&favs.size?' · '+favs.size:''}</button>`).join('')};
+const drawSeg=()=>{$('seg').innerHTML=FILTERS.filter(([f])=>f!=='Lines'||claude).map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}">${l}${f==='Saved'&&favs.size?' · '+favs.size:''}</button>`).join('')};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;refresh()});
-const sylW=w=>String(w).split(/\s+/).reduce((a,x)=>a+syl(x),0);
+const sylW=w=>knownSyl.get(w)??String(w).split(/\s+/).reduce((a,x)=>a+syl(x),0);
 const chip=(w,forW)=>{const on=favs.has(favKey(w));return`<span class="chip"><button type="button" class="w" data-w="${esc(w)}" title="Insert into lyrics">${esc(w)}<small>${sylW(w)}</small></button><button type="button" class="star" data-s="${esc(w)}" data-for="${esc(forW)}" aria-pressed="${on}" aria-label="${on?'Remove':'Save'} ${esc(w)}">${STAR}</button></span>`};
 const arr=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()):[];
 const renderSaved=()=>{tg.textContent='Saved words';
@@ -317,15 +359,31 @@ const show=(word,r,src)=>{last=[word,r||{},src];refresh()};
 out.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.w!=null)insert(b.dataset.w);else if(b.dataset.s!=null)toggleFav(b.dataset.s,b.dataset.for);else if(b.dataset.l!=null)addLine(b.dataset.l)});
 
-window.claude?.use?.('sample').then(s=>{claude=s}).catch(()=>{});
+// rhyme sources: Claude on claude.ai, Datamuse everywhere else, the built-in list when offline
+if(IN_CLAUDE)window.claude.use('sample').then(s=>{claude=s;drawSeg()}).catch(()=>{});
+const DATAMUSE='https://api.datamuse.com/words';
+const dmGet=async(params,signal)=>{const r=await fetch(DATAMUSE+'?'+new URLSearchParams({...params,md:'sf',max:'100'}),{signal});if(!r.ok)throw new Error('datamuse '+r.status);const j=await r.json();return Array.isArray(j)?j:[]};
+const knownSyl=new Map();
+// common, singable words first: Datamuse tags each word with its frequency per million words ("f:12.3")
+const freq=x=>{const t=(x.tags||[]).find(t=>typeof t==='string'&&t.startsWith('f:'));return t?parseFloat(t.slice(2))||0:0};
+const datamuse=async(text,signal)=>{const w=lastWord(text).toLowerCase();if(!w)return{};
+ const[rhy,nry]=await Promise.all([dmGet({rel_rhy:w},signal),dmGet({rel_nry:w},signal)]);
+ const clean=a=>a.filter(x=>x&&typeof x.word==='string'&&/^[a-z' -]+$/i.test(x.word)&&x.word.toLowerCase()!==w);
+ const R=clean(rhy),N=clean(nry);
+ for(const x of[...R,...N])if(Number.isInteger(x.numSyllables))knownSyl.set(x.word,x.numSyllables);
+ const common=a=>[...a].sort((p,q)=>freq(q)-freq(p)).map(x=>x.word);
+ return{perfect:common(R.filter(x=>!/\s/.test(x.word)&&(x.numSyllables||1)<=2)).slice(0,16),
+  near:common(N).slice(0,14),
+  multi:common(R.filter(x=>/\s/.test(x.word)||(x.numSyllables||1)>=3)).slice(0,12)}};
 const ask=async text=>{
- text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved')filter='All';if(phone())pane('rhymes');
+ text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved'||(filter==='Lines'&&!claude))filter='All';if(phone())pane('rhymes');
  const isPhrase=/\s/.test(text);
- if(!claude){show(text,{perfect:localRhymes(lastWord(text))},'Built-in word list · open on claude.ai for near rhymes and line ideas');return}
- ctrl?.abort();ctrl=new AbortController();last=null;drawSeg();
+ ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;last=null;drawSeg();
  tg.textContent=text;st.textContent='Finding rhymes…';out.innerHTML=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
- const s=cs();
- const prompt=`You are a rhyming assistant for a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}".
+ const fallback=msg=>show(text,{perfect:localRhymes(lastWord(text))},msg);
+ if(claude){
+  const s=cs();
+  const prompt=`You are a rhyming assistant for a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}".
 Target ${isPhrase?'phrase':'word'}: "${text}"
 Lyrics so far (for context, mood and meter):
 """
@@ -333,9 +391,12 @@ ${ta.value}
 """
 Return ONLY JSON: {"perfect":[up to 12 single words that perfectly rhyme with the ${isPhrase?'last stressed sound of the phrase':'word'}],"near":[up to 10 slant/near rhymes],"multi":[up to 8 multi-syllable or multi-word rhymes that match ${isPhrase?'the rhythm of the whole phrase':'the word'}],"lines":[4 fresh lyric lines in the style and mood of the song that end on a rhyme for it and roughly match the syllable count of the line it sits in]}.
 Prefer singable, natural words; avoid obscure ones and avoid repeating the target.`;
- try{const r=await claude.json(prompt,{signal:ctrl.signal,modelTier:'quick'});show(text,r&&typeof r==='object'?r:{},'Suggestions by Claude')}
- catch(e){if(e?.name==='AbortError')return;if(e?.code==='not_granted')claude=null;
-  show(text,{perfect:localRhymes(lastWord(text))},e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list')}};
+  try{const r=await claude.json(prompt,{signal,modelTier:'quick'});show(text,r&&typeof r==='object'?r:{},'Suggestions by Claude')}
+  catch(e){if(e?.name==='AbortError')return;if(e?.code==='not_granted'){claude=null;drawSeg()}
+   fallback(e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list')}
+  return}
+ try{const r=await datamuse(text,signal);if(signal.aborted)return;show(text,r,isPhrase?`Rhymes for “${lastWord(text)}”, from Datamuse`:'Rhymes from Datamuse')}
+ catch(e){if(e?.name==='AbortError')return;fallback('Offline · showing the built-in word list')}};
 $('f').addEventListener('submit',e=>{e.preventDefault();ask($('q').value)});
 $('last').onclick=()=>{const L=ta.value.split('\n').filter(l=>l.trim());ask(lastWord(L[L.length-1]||''))};
 const pickWord=()=>{const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
@@ -346,38 +407,124 @@ ta.addEventListener('keyup',e=>{if(e.shiftKey){const w=pickWord();if(w)$('q').va
 $('rsel').onclick=()=>ask(pickWord()||$('q').value);
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('last').click()}});
 
-// data
+// incoming data from whichever store is in use
+const applySongs=(list,complete)=>{const seen=new Set();
+ for(const v of list){if(!v||!v.id||v.id==='lists')continue;seen.add(v.id);local.delete(v.id);const s=songs.get(v.id);
+  if(!s){songs.set(v.id,{id:v.id,title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});continue}
+  if(pend===v.id)continue;
+  const lyr=v.lyrics!==s.lyrics;Object.assign(s,{title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});
+  if(v.id===cur){if(lyr&&document.activeElement!==ta){ta.value=s.lyrics||'';draw()}if(document.activeElement!==$('title'))$('title').value=s.title||'';$('style').value=s.style||'Pop'}}
+ if(complete)for(const id of[...songs.keys()])if(!seen.has(id)&&!local.has(id)&&id!==pend)songs.delete(id);
+ const was=loaded;if(complete||seen.size)loaded=true;
+ if(loaded&&(!cur||!songs.has(cur))){cur=pickLatest();showEditor()}else if(!was&&loaded)showEditor();
+ renderList();applyDraft()};
+const applyFavs=entries=>{favs.clear();for(const[k,v]of entries)if(v?.word)favs.set(k,v);refresh()};
 const applyDraft=()=>{const d=restoreDraft;if(!d||!songs.has(d.id))return;restoreDraft=null;const s=songs.get(d.id);
  Object.assign(s,{lyrics:d.lyrics??s.lyrics,title:d.title??s.title,style:d.style??s.style,updated:Date.now()});if(cur===d.id)showEditor();pend=d.id;flush()};
-const boot=async()=>{
- const c=window.claude;let d=null,u=null;
- if(c?.use){const to=new Promise(r=>setTimeout(()=>r([null,null]),10000));[d,u]=await Promise.race([Promise.all([c.use('db'),c.use('user')]).catch(()=>[null,null]),to])}
- if(d&&u){try{const id=await u.id();if(id){db=d;base='data/users/'+id;mem=false}}catch{}}
- if(mem){songs.set('sample',{id:'sample',title:'County Line',style:'Country',lyrics:SAMPLE,updated:Date.now()});loaded=true;
-  if(!cur||!songs.has(cur))cur='sample';$('mode').textContent='Preview mode: songs and starred words aren’t kept. Open it on claude.ai while signed in to save them.';
-  showEditor();renderList();applyDraft();return}
- $('mode').textContent='Your songs and starred words are saved to your account and private to you.';
+const setMode=(text,email,state)=>{const m=$('mode');m.dataset.state=state||'';m.innerHTML=esc(text)+(email!=null?` <button type="button" class="link" id="signout">Sign out</button>`:'');
+ if(email!=null)$('signout').onclick=()=>store?.signOut?.()};
+
+// store 1: the claude.ai artifact database
+async function claudeStore(){
+ let d=null,u=null;const to=new Promise(r=>setTimeout(()=>r([null,null]),10000));
+ [d,u]=await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]).catch(()=>[null,null]),to]);
+ if(!d||!u)return null;let id=null;try{id=await u.id()}catch{}if(!id)return null;
+ const base='data/users/'+id;let chain=Promise.resolve();
+ const q=f=>{const p=chain.then(f);chain=p.catch(()=>{});return p};
  const t=setTimeout(()=>{if(!loaded){$('emptyMsg').textContent="Couldn't load your songs. Check your connection and reopen the page.";$('list').innerHTML='<li class="none">Couldn’t load songs.</li>'}},10000);
- db.collection(base).onSnapshot(snap=>{
-  const seen=new Set();
-  snap.docs.forEach(x=>{if(x.id==='lists')return;seen.add(x.id);local.delete(x.id);const v=x.data()||{};const s=songs.get(x.id);
-   if(!s){songs.set(x.id,{id:x.id,title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});return}
-   if(pend===x.id)return;
-   const lyr=v.lyrics!==s.lyrics;Object.assign(s,{title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});
-   if(x.id===cur){if(lyr&&document.activeElement!==ta){ta.value=s.lyrics||'';draw()}if(document.activeElement!==$('title'))$('title').value=s.title||'';$('style').value=s.style||'Pop'}});
-  const fresh=!snap.metadata?.fromCache;
-  if(fresh)for(const id of[...songs.keys()])if(!seen.has(id)&&!local.has(id)&&id!==pend)songs.delete(id);
-  const was=loaded;if(fresh||seen.size){loaded=true;clearTimeout(t)}
-  if(loaded&&(!cur||!songs.has(cur))){cur=pickLatest();showEditor()}else if(!was&&loaded)showEditor();
-  renderList();applyDraft()},
- ()=>{clearTimeout(t);$('emptyMsg').textContent="Couldn't load your songs. Reopen the page to try again.";$('list').innerHTML='<li class="none">Couldn’t load songs.</li>'});
- db.collection(base+'/lists/favs').onSnapshot(snap=>{favs.clear();snap.docs.forEach(x=>{const v=x.data()||{};if(v.word)favs.set(x.id,v)});refresh()},()=>{});
-};
+ d.collection(base).onSnapshot(snap=>{clearTimeout(t);applySongs(snap.docs.map(x=>({id:x.id,...(x.data()||{})})),!snap.metadata?.fromCache)},
+  ()=>{clearTimeout(t);$('emptyMsg').textContent="Couldn't load your songs. Reopen the page to try again.";$('list').innerHTML='<li class="none">Couldn’t load songs.</li>'});
+ d.collection(base+'/lists/favs').onSnapshot(snap=>applyFavs(snap.docs.map(x=>[x.id,x.data()])),()=>{});
+ setMode('Your songs and starred words are saved to your claude.ai account and private to you.');
+ return{saveSong:s=>q(()=>d.doc(base+'/'+s.id).set(songData(s))),delSong:id=>q(()=>d.doc(base+'/'+id).delete()),
+  setFav:(k,f)=>q(()=>f?d.doc(base+'/lists/favs/'+k).set(f):d.doc(base+'/lists/favs/'+k).delete())}}
+
+// store 2: this device only (no Supabase configured)
+function deviceStore(){
+ const data=lsJson('rb:data')||{};data.songs||={};data.favs||={};
+ const save=()=>{if(!lsSet('rb:data',JSON.stringify(data)))throw new Error('storage')};
+ setTimeout(()=>{applySongs(Object.entries(data.songs).map(([id,v])=>({id,...v})),true);applyFavs(Object.entries(data.favs))});
+ setMode('Saved on this device only. Add Supabase in config.js to sync between devices.');
+ return{saveSong:async s=>{data.songs[s.id]=songData(s);save()},delSong:async id=>{delete data.songs[id];save()},
+  setFav:async(k,f)=>{if(f)data.favs[k]=f;else delete data.favs[k];save()}}}
+
+// store 3: Supabase, with a copy on this device and an outbox for offline edits
+const SUPABASE_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+const TABLE='rhyme_docs',COLLS=['songs','favs'];
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s)});
+const splitKey=k=>{const i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
+async function supabaseStore(cfg){
+ let SB=null;
+ try{await loadScript(SUPABASE_JS);SB=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}})}catch{SB=null}
+ const s={uid:null,email:'',cache:null,outbox:{},flushing:null,syncing:false,
+  key:k=>`rb:${s.uid}:${k}`,
+  start(uid,email){s.uid=uid;s.email=email||'';lsSet('rb:last-user',uid);lsSet('rb:last-email',s.email);
+   s.cache=lsJson(s.key('cache'))||{};for(const c of COLLS)s.cache[c]||={};
+   s.outbox=lsJson(s.key('outbox'))||{};$('signin').hidden=true;
+   s.apply(!SB);s.showMode();s.sync()},
+  apply(complete){applySongs(Object.entries(s.cache.songs).map(([id,v])=>({id,...v})),complete);applyFavs(Object.entries(s.cache.favs))},
+  persist(){lsSet(s.key('cache'),JSON.stringify(s.cache));lsSet(s.key('outbox'),JSON.stringify(s.outbox));s.showMode()},
+  showMode(){const n=Object.keys(s.outbox).length;setMode(n?`${n} change${n>1?'s':''} waiting to sync · ${s.email}`:`Synced · ${s.email}`,s.email,n?'wait':'')},
+  write(coll,id,data){if(data==null)delete s.cache[coll][id];else s.cache[coll][id]=data;s.outbox[coll+'/'+id]=data??null;s.persist();
+   return s.flush().then(()=>'saved',()=>'queued')},
+  flush(){return s.flushing||=s.flushAll().finally(()=>{s.flushing=null;s.showMode()})},
+  async flushAll(){
+   if(!SB||!s.uid)throw new Error('offline');
+   const failed=new Set();let lastError=null;
+   for(let keys;(keys=Object.keys(s.outbox).filter(k=>!failed.has(k))).length;)for(const k of keys){
+    const data=s.outbox[k],[coll,id]=splitKey(k);let error;
+    try{({error}=data===null?await SB.from(TABLE).delete().match({coll,id}):await SB.from(TABLE).upsert({coll,id,data,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'}))}catch(e){error=e}
+    if(error){failed.add(k);lastError=error;if(/fetch|network|Failed/i.test(error.message||''))break;continue}
+    if(JSON.stringify(s.outbox[k])===JSON.stringify(data))delete s.outbox[k];
+    s.persist()}
+   if(lastError)throw lastError},
+  async sync(){
+   if(!SB||!s.uid||s.syncing)return;s.syncing=true;
+   try{
+    await s.flush().catch(()=>{});
+    const rows=[];
+    for(let from=0;;from+=1000){const{data,error}=await SB.from(TABLE).select('coll,id,data').eq('user_id',s.uid).range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+    const fresh=Object.fromEntries(COLLS.map(c=>[c,{}]));
+    for(const r of rows)if(fresh[r.coll])fresh[r.coll][r.id]=r.data;
+    // anything still waiting to upload wins over what the server sent
+    for(const k of Object.keys(s.outbox)){const[c,id]=splitKey(k);if(!fresh[c])continue;if(s.outbox[k]===null)delete fresh[c][id];else fresh[c][id]=s.outbox[k]}
+    s.cache=fresh;s.persist();s.apply(true)}
+   catch{/* offline: keep showing the copy on this device */}
+   finally{s.syncing=false}},
+  saveSong:x=>s.write('songs',x.id,songData(x)),
+  delSong:id=>s.write('songs',id,null),
+  setFav:(k,f)=>s.write('favs',k,f||null),
+  async signOut(){flush();if(Object.keys(s.outbox).length&&!confirmOut())return;
+   await SB?.auth.signOut().catch(()=>{});for(const k of['cache','outbox'])lsDel(s.key(k));lsDel('rb:last-user');lsDel('rb:last-email');location.reload()}};
+ const confirmOut=()=>{toast('Some changes haven’t synced yet. Go online first, then sign out.');return false};
+ const session=SB?(await SB.auth.getSession().catch(()=>({data:{}}))).data?.session:null;
+ // offline before the sign-in library could load: keep using the last account's copy on this device
+ const uid=session?.user?.id||(!SB&&lsGet('rb:last-user'))||null;
+ if(uid)s.start(uid,session?.user?.email||lsGet('rb:last-email')||'');
+ else{
+  $('signin').hidden=false;$('em').value=lsGet('rb:last-email')||'';($('em').value?$('pw'):$('em')).focus();
+  if(!SB)$('serr').textContent='Can’t reach the sign-in service. Check your connection and reload.'}
+ $('sf').addEventListener('submit',async e=>{e.preventDefault();if(!SB)return;$('serr').textContent='';$('sbtn').disabled=true;
+  try{const{data,error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;$('pw').value='';s.start(data.user.id,data.user.email)}
+  catch(err){$('serr').textContent=/invalid/i.test(err?.message||'')?'That email and password don’t match.':'Couldn’t sign in. Check your connection and try again.'}
+  finally{$('sbtn').disabled=false}});
+ SB?.auth.onAuthStateChange((ev,ses)=>{if(ses?.user&&s.uid!==ses.user.id)s.start(ses.user.id,ses.user.email)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)s.sync()});
+ addEventListener('online',()=>s.sync());
+ setInterval(()=>{if(!document.hidden)s.sync()},60000);
+ return s}
+
+const boot=async()=>{
+ if(IN_CLAUDE){const c=await claudeStore().catch(()=>null);if(c){store=c;return}}
+ if(CFG.supabaseUrl&&CFG.supabaseAnonKey){store=await supabaseStore(CFG);return}
+ store=deviceStore()};
 
 const H=window.claude?.hot;
 H?.snapshot?.(()=>{const p=pend&&songs.get(pend);return{cur,q:$('q').value,pane:document.body.dataset.pane,filter,last,draft:p?{id:p.id,lyrics:p.lyrics,title:p.title,style:p.style}:null}});
 const start=d=>{d=d||{};if(d.cur)cur=d.cur;if(d.q)$('q').value=d.q;pane(d.pane||'write');if(d.filter)filter=d.filter;if(d.last)last=d.last;restoreDraft=d.draft||null;refresh();showEditor();renderList();boot()};
 H?.ready?H.ready(start):start(H?.data??{});
+
+if('serviceWorker' in navigator&&!IN_CLAUDE&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
