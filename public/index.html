@@ -36,6 +36,7 @@ input,select,button{font:15px Inter,sans-serif;min-height:40px;border-radius:8px
 select,input{border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
 button{border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 button:hover{background:var(--hover)}
+button[hidden]{display:none}
 button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
 button.pri:hover{filter:brightness(.95)}
@@ -185,7 +186,7 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
 </aside>
 <section id="edCard" class="card" aria-labelledby="h-ed">
  <div class="head"><h2 id="h-ed">Lyrics</h2><div style="display:flex;gap:6px"><button id="rsel" class="sm" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
- <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button></div></div>
+ <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button><button id="retry" class="pri" type="button" hidden>Retry</button></div></div>
  <div class="ed" id="ed" hidden>
   <div id="gut" aria-hidden="true"><div id="gutIn"></div></div>
   <textarea id="lyrics" wrap="off" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
@@ -489,7 +490,13 @@ async function supabaseStore(cfg){
     // anything still waiting to upload wins over what the server sent
     for(const k of Object.keys(s.outbox)){const[c,id]=splitKey(k);if(!fresh[c])continue;if(s.outbox[k]===null)delete fresh[c][id];else fresh[c][id]=s.outbox[k]}
     s.cache=fresh;s.persist();s.apply(true)}
-   catch{/* offline: keep showing the copy on this device */}
+   catch(e){
+    // offline with a copy: keep showing it. Nothing loaded yet: say why instead of waiting forever.
+    if(!loaded){const m=String(e?.message||'');
+     $('emptyMsg').textContent=e?.code==='42501'||/permission denied/i.test(m)?'The database isn’t set up for signed-in users yet. Run supabase/schema.sql again in the Supabase SQL Editor, then retry.'
+      :/fetch|network|Failed/i.test(m)||!navigator.onLine?'Can’t reach your songs. Check your connection, then retry.'
+      :'Couldn’t load your songs ('+(e?.code||m||'unknown error')+'). If the Supabase project is paused, restore it in the dashboard, then retry.';
+     $('list').innerHTML='<li class="none">Couldn’t load songs.</li>';$('retry').hidden=false}}
    finally{s.syncing=false}},
   saveSong:x=>s.write('songs',x.id,songData(x)),
   delSong:id=>s.write('songs',id,null),
@@ -508,6 +515,7 @@ async function supabaseStore(cfg){
   try{const{data,error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)throw error;$('pw').value='';s.start(data.user.id,data.user.email)}
   catch(err){$('serr').textContent=/invalid/i.test(err?.message||'')?'That email and password don’t match.':'Couldn’t sign in. Check your connection and try again.'}
   finally{$('sbtn').disabled=false}});
+ $('retry').onclick=()=>{$('retry').hidden=true;$('emptyMsg').textContent='Loading your songs…';$('list').innerHTML='<li class="none">Loading songs…</li>';s.sync()};
  SB?.auth.onAuthStateChange((ev,ses)=>{if(ses?.user&&s.uid!==ses.user.id)s.start(ses.user.id,ses.user.email)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)s.sync()});
  addEventListener('online',()=>s.sync());

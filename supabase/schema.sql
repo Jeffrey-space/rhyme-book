@@ -14,6 +14,12 @@ create table if not exists public.rhyme_docs (
   primary key (user_id, coll, id)
 );
 
+-- Newer Supabase projects don't give the API roles access to new tables automatically.
+-- Signed-in users get table access here; the policies below still limit them to their own rows.
+-- Signed-out visitors (anon) get none.
+grant select, insert, update, delete on public.rhyme_docs to authenticated;
+revoke all on public.rhyme_docs from anon;
+
 -- Row level security: a signed-in user only ever sees and changes their own rows.
 alter table public.rhyme_docs enable row level security;
 
