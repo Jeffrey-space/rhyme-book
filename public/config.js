@@ -4,6 +4,6 @@
 // makes sure each signed-in user only reaches their own songs.
 // Never put the service_role key here.
 window.RB_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://dbrutlhzjeptvbmddskq.supabase.co",
+  supabaseAnonKey: "sb_publishable_bTsbCb0kErYRdy_sR94O7A_ir8pJTTG",
 };
