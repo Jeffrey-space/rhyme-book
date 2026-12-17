@@ -71,7 +71,7 @@ button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-co
 /* editor */
 .ed{display:grid;grid-template-columns:86px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .ed[hidden],#edEmpty[hidden]{display:none}
-#gut{border-right:1px solid var(--line);padding:16px 0;font:500 13px/32px Inter,sans-serif;color:var(--soft);overflow:hidden}
+#gut{border-right:1px solid var(--line);padding:16px 0 0;font:500 13px/32px Inter,sans-serif;color:var(--soft);overflow:hidden}
 #gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:center;padding-left:6px;padding-right:12px}
 #gutIn b{font-weight:600;text-align:center;border-radius:5px;font-size:12px;line-height:20px;height:20px;color:#fff}
 #gutIn .n{text-align:right;padding-right:6px;opacity:.6}
@@ -84,6 +84,45 @@ textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 #edEmpty p{margin:0;color:var(--soft)}
 #edEmpty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .foot{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+/* tappable line numbers */
+#gutIn .gl{cursor:pointer;border-radius:6px 0 0 6px}
+#gutIn .gl:hover,#gutIn .gl.on{background:var(--sel)}
+/* Tap words mode */
+#words{font:400 18px/32px Inter,sans-serif;padding:16px 18px;padding-bottom:calc(16px + var(--sheetH,0px));white-space:pre;overflow:auto;height:100%;color:var(--ink)}
+#words[hidden]{display:none}
+#words .wl{height:32px}
+#words .wd{all:unset;cursor:pointer;border-radius:5px;padding:2px 1px;margin:-2px -1px;text-decoration:underline dotted color-mix(in srgb,var(--soft) 70%,transparent);text-underline-offset:5px}
+#words .wd:hover{background:var(--hover)}
+#words .wd:focus-visible{outline:2px solid var(--focus)}
+#words .wd.on{background:var(--acc);color:#fff;text-decoration:none}
+html.studio #words{font-size:19px}
+#lyrics{padding-bottom:calc(16px + var(--sheetH,0px) + var(--barH,0px))}
+/* slide-up rhyme panel */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;max-height:56vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));width:min(680px,100%);margin:0 auto}
+#sheet[hidden]{display:none}
+#grab{display:grid;place-items:center;height:22px;cursor:grab;touch-action:none;flex:none}
+#grab span{width:40px;height:5px;border-radius:3px;background:var(--line)}
+.shHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.shHead h2{font:600 17px Inter Tight,Inter,sans-serif;margin:0}
+.shHead b{color:var(--acc)}
+.shMode{display:flex;gap:6px;margin:8px 0 2px;flex:none}
+.shMode button{flex:1;min-height:40px;font-size:14px}
+.shMode button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#shStatus{margin:6px 0 0;flex:none}
+#shOut{overflow:auto;min-height:0;padding-bottom:4px}
+#shOut .chip button{min-height:44px;font-size:16px}
+#shOut .lines button{min-height:40px}
+/* rhyme bar above the phone keyboard */
+#rbar{position:fixed;left:0;right:0;top:0;z-index:22;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+#rbar[hidden]{display:none}
+#rbT{flex:none;min-height:36px;font-size:13px;padding:0 10px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#rbT b{color:var(--acc)}
+#rbC{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+#rbC::-webkit-scrollbar{display:none}
+#rbC button{flex:none;min-height:36px;font-size:15px;padding:0 12px;background:var(--hover);border-color:transparent}
+#rbC button small{font-size:11px;color:var(--soft);margin-left:4px;font-weight:600}
+#rbC .none{color:var(--soft);font-size:13px;padding:0 6px;white-space:nowrap}
+body.typing .tabs{display:none}
 #counts{font-weight:500;white-space:nowrap}
 #counts b{color:var(--ink);font-weight:600}
 @media(max-height:600px){.foot{display:none}}
@@ -166,6 +205,8 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  .ed{grid-template-columns:70px minmax(0,1fr)}
  #gutIn div{grid-template-columns:16px 26px 18px;padding-left:2px;padding-right:8px}
  textarea{font-size:17px;padding:16px 12px}
+ #words{font-size:17px;padding-left:12px;padding-right:12px}
+ #sheet{max-height:60vh}
  .foot{display:none}
  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
  .tabs button{flex:1;flex-direction:column;gap:2px;border:0;background:transparent;font-size:12px;min-height:54px;color:var(--soft)}
@@ -193,11 +234,12 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  <p id="mode" class="meta"></p>
 </aside>
 <section id="edCard" class="card" aria-labelledby="h-ed">
- <div class="head"><h2 id="h-ed">Lyrics <span id="counts" class="meta"><b id="cLines">0</b> lines · <b id="cWords">0</b> words</span></h2><div style="display:flex;gap:6px"><button id="rsel" class="sm" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
+ <div class="head"><h2 id="h-ed">Lyrics <span id="counts" class="meta"><b id="cLines">0</b> lines · <b id="cWords">0</b> words</span></h2><div style="display:flex;gap:6px"><button id="tapw" class="sm tog" type="button" aria-pressed="false" title="Turn words into buttons: tap one for rhymes">Tap words</button><button id="rsel" class="sm hs" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
  <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button><button id="retry" class="pri" type="button" hidden>Retry</button></div></div>
  <div class="ed" id="ed" hidden>
   <div id="gut" aria-hidden="true"><div id="gutIn"></div></div>
   <textarea id="lyrics" wrap="off" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
+  <div id="words" hidden aria-label="Lyrics: tap a word for rhymes"></div>
  </div>
  <div class="foot">Letters mark rhyme groups · numbers are syllables</div>
 </section>
@@ -226,6 +268,14 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
   <button class="pri" id="sbtn" type="submit">Sign in</button>
  </form>
 </div>
+<section id="sheet" hidden aria-labelledby="shTitle">
+ <div id="grab" aria-hidden="true"><span></span></div>
+ <div class="shHead"><h2 id="shTitle">Rhymes for <b id="shWord"></b> <span id="shLine" class="meta"></span></h2><button id="shX" class="icon" type="button" aria-label="Close rhymes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="shMode" role="group" aria-label="What a tap does"><button type="button" id="mRep" aria-pressed="true">Replace word</button><button type="button" id="mAdd" aria-pressed="false">Add to end of line</button></div>
+ <p id="shStatus" class="meta"></p>
+ <div id="shOut"></div>
+</section>
+<div id="rbar" hidden><button type="button" id="rbT" title="Switch which line to rhyme with"></button><div id="rbC"></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -279,21 +329,43 @@ setStudio(!!lsGet('rb-studio'));
 $('studio').onclick=()=>setStudio(!document.documentElement.classList.contains('studio'));
 
 // panes
-const pane=p=>{document.body.dataset.pane=p;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===p?'page':'false'))};
+const pane=p=>{if(p!=='write'&&phone())closeSheet();document.body.dataset.pane=p;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===p?'page':'false'))};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pane(b.dataset.p)});
 $('libBtn').onclick=()=>pane(document.body.dataset.pane==='songs'?'write':'songs');
 $('scrim').onclick=()=>pane('write');
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('sheet').hidden)closeSheet();else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
 
 // gutter: line numbers, rhyme groups, syllables
-const sync=()=>{$('gutIn').style.transform=`translateY(${-ta.scrollTop}px)`};
+let wordsOn=false,ctx=null;
+const scroller=()=>wordsOn?$('words'):ta;
+const sync=()=>{$('gutIn').style.transform=`translateY(${-scroller().scrollTop}px)`};
 const draw=()=>{const L=ta.value.split('\n');const keys=L.map(l=>{const w=lastWord(l);return w?key(w):null});
  const cnt={};keys.forEach(k=>k&&(cnt[k]=(cnt[k]||0)+1));const map={};let next=0;
  $('gutIn').innerHTML=L.map((l,i)=>{const k=keys[i];let b='<span></span>';
   if(k&&cnt[k]>1){if(!(k in map))map[k]=next++;const n=map[k];b=`<b style="background:${COLORS[n%COLORS.length]}">${String.fromCharCode(65+n%26)}</b>`}
-  const s=l.trim()?lineSyl(l):'';return`<div><span class="n">${i+1}</span>${b}<span style="text-align:right">${s}</span></div>`}).join('');
- $('cLines').textContent=L.filter(l=>l.trim()).length;$('cWords').textContent=(ta.value.match(/[A-Za-z']+/g)||[]).length;sync()};
+  const s=l.trim()?lineSyl(l):'';const on=ctx&&ctx.i===i?' on':'';
+  return`<div data-i="${i}"${/[A-Za-z]/.test(l)?` class="gl${on}" title="Rhymes for line ${i+1}"`:''}><span class="n">${i+1}</span>${b}<span style="text-align:right">${s}</span></div>`}).join('');
+ $('cLines').textContent=L.filter(l=>l.trim()).length;$('cWords').textContent=(ta.value.match(/[A-Za-z']+/g)||[]).length;
+ if(wordsOn)renderWords();sync()};
 ta.addEventListener('scroll',sync);
+$('words').addEventListener('scroll',sync);
+
+// Tap words mode: every word becomes a button, with no keyboard in the way
+const renderWords=()=>{let off=0;
+ $('words').innerHTML=ta.value.split('\n').map((l,i)=>{let html='',last=0;
+  l.replace(/[A-Za-z']+/g,(m,at)=>{const a=off+at;html+=esc(l.slice(last,at))+`<button type="button" class="wd${ctx&&ctx.a===a?' on':''}" data-a="${a}" data-b="${a+m.length}" data-i="${i}">${esc(m)}</button>`;last=at+m.length;return m});
+  html+=esc(l.slice(last));off+=l.length+1;return`<div class="wl">${html||' '}</div>`}).join('')};
+const setWords=on=>{if(on===wordsOn)return;const top=scroller().scrollTop;wordsOn=on;$('tapw').setAttribute('aria-pressed',String(on));
+ ta.hidden=on;$('words').hidden=!on;if(on){flush();renderWords();ta.blur()}else closeSheet();scroller().scrollTop=top;sync()};
+$('tapw').onclick=()=>setWords(!wordsOn);
+$('words').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;
+ openSheet({a:+b.dataset.a,b:+b.dataset.b,i:+b.dataset.i,word:b.textContent},'rep')});
+
+// tapping a line number rhymes that line's last word
+const lineCtx=i=>{const L=ta.value.split('\n');if(!L[i])return null;let off=0;for(let j=0;j<i;j++)off+=L[j].length+1;
+ const m=L[i].match(/([A-Za-z']+)[^A-Za-z']*$/);if(!m)return null;const a=off+m.index;return{a,b:a+m[1].length,i,word:m[1]}};
+$('gut').addEventListener('click',e=>{const r=e.target.closest('.gl');if(!r)return;const c=lineCtx(+r.dataset.i);if(!c)return;
+ if(phone())ta.blur();openSheet(c,'rep')});
 
 // library
 const fmt=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
@@ -310,8 +382,8 @@ const showEditor=()=>{const s=cs();$('ed').hidden=!s;$('edEmpty').hidden=!!s;
  $('emptyMsg').textContent=loaded?(songs.size?'Pick a song from your list, or start a new one.':'Your songs live here. Start one from scratch or from a sample verse.'):'Loading your songs…';
  for(const id of['new','new2','sample'])$(id).disabled=!loaded;
  if(s){if(ta.value!==s.lyrics)ta.value=s.lyrics||'';$('title').value=s.title||'';$('style').value=s.style||'Pop'}else{ta.value='';$('title').value=''}
- for(const id of['title','style','rsel','del','undo'])$(id).disabled=!s;draw()};
-const open=id=>{flush();cur=id;hist=[];ta.scrollTop=0;showEditor();renderList()};
+ for(const id of['title','style','rsel','del','undo','tapw'])$(id).disabled=!s;draw()};
+const open=id=>{flush();closeSheet();cur=id;hist=[];ta.scrollTop=0;showEditor();renderList()};
 
 // saving: edits wait 0.7 s, then the whole song is written
 const flush=()=>{clearTimeout(timer);if(!pend||!store)return;const s=songs.get(pend);pend=null;if(!s)return;setSave('Saving…');
@@ -345,7 +417,7 @@ const favKey=w=>String(w).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-
 const toggleFav=(w,forW)=>{if(!store)return;const k=favKey(w);
  if(favs.has(k)){favs.delete(k);toast(`Removed “${w}”`);Promise.resolve(store.setFav(k,null)).catch(()=>toast("Couldn't update saved words"))}
  else{const f={word:w,rhymeFor:forW||'',at:Date.now()};favs.set(k,f);toast(`Saved “${w}”`);Promise.resolve(store.setFav(k,f)).catch(()=>toast("Couldn't save the word"))}
- refresh()};
+ refresh();renderSheet()};
 
 // results
 const FILTERS=[['All','All'],['Perfect','Perfect'],['Near','Near'],['Multi','Multi-syllable'],['Lines','Line ideas'],['Saved','Saved']];
@@ -384,12 +456,12 @@ const datamuse=async(text,signal)=>{const w=lastWord(text).toLowerCase();if(!w)r
  return{perfect:common(R.filter(x=>!/\s/.test(x.word)&&(x.numSyllables||1)<=2)).slice(0,16),
   near:common(N).slice(0,14),
   multi:common(R.filter(x=>/\s/.test(x.word)||(x.numSyllables||1)>=3)).slice(0,12)}};
-const ask=async text=>{
- text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved'||(filter==='Lines'&&!claude))filter='All';if(phone())pane('rhymes');
- const isPhrase=/\s/.test(text);
- ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;last=null;drawSeg();
- tg.textContent=text;st.textContent='Finding rhymes…';out.innerHTML=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
- const fallback=msg=>show(text,{perfect:localRhymes(lastWord(text))},msg);
+// One lookup for the side panel, the slide-up panel and the keyboard bar. Good answers are cached per word.
+const rhymeCache=new Map();
+const getRhymes=async(text,signal)=>{
+ text=String(text||'').trim();const isPhrase=/\s/.test(text);const k=(claude?'c:':'d:')+text.toLowerCase();
+ if(rhymeCache.has(k))return rhymeCache.get(k);
+ let res;
  if(claude){
   const s=cs();
   const prompt=`You are a rhyming assistant for a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}".
@@ -400,12 +472,19 @@ ${ta.value}
 """
 Return ONLY JSON: {"perfect":[up to 12 single words that perfectly rhyme with the ${isPhrase?'last stressed sound of the phrase':'word'}],"near":[up to 10 slant/near rhymes],"multi":[up to 8 multi-syllable or multi-word rhymes that match ${isPhrase?'the rhythm of the whole phrase':'the word'}],"lines":[4 fresh lyric lines in the style and mood of the song that end on a rhyme for it and roughly match the syllable count of the line it sits in]}.
 Prefer singable, natural words; avoid obscure ones and avoid repeating the target.`;
-  try{const r=await claude.json(prompt,{signal,modelTier:'quick'});show(text,r&&typeof r==='object'?r:{},'Suggestions by Claude')}
-  catch(e){if(e?.name==='AbortError')return;if(e?.code==='not_granted'){claude=null;drawSeg()}
-   fallback(e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list')}
-  return}
- try{const r=await datamuse(text,signal);if(signal.aborted)return;show(text,r,isPhrase?`Rhymes for “${lastWord(text)}”, from Datamuse`:'Rhymes from Datamuse')}
- catch(e){if(e?.name==='AbortError')return;fallback('Offline · showing the built-in word list')}};
+  try{const r=await claude.json(prompt,{signal,modelTier:'quick'});res={r:r&&typeof r==='object'?r:{},src:'Suggestions by Claude'}}
+  catch(e){if(e?.name==='AbortError')throw e;if(e?.code==='not_granted'){claude=null;drawSeg()}
+   return{r:{perfect:localRhymes(lastWord(text))},src:e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list'}}}
+ else{
+  try{const r=await datamuse(text,signal);res={r,src:isPhrase?`Rhymes for “${lastWord(text)}”, from Datamuse`:'Rhymes from Datamuse'}}
+  catch(e){if(e?.name==='AbortError'||signal?.aborted)throw e;return{r:{perfect:localRhymes(lastWord(text))},src:'Offline · showing the built-in word list'}}}
+ rhymeCache.set(k,res);return res};
+const SKEL=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
+const ask=async text=>{
+ text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved'||(filter==='Lines'&&!claude))filter='All';if(phone())pane('rhymes');
+ ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;last=null;drawSeg();
+ tg.textContent=text;st.textContent='Finding rhymes…';out.innerHTML=SKEL;
+ try{const{r,src}=await getRhymes(text,signal);if(!signal.aborted)show(text,r,src)}catch{}};
 $('f').addEventListener('submit',e=>{e.preventDefault();ask($('q').value)});
 $('last').onclick=()=>{const L=ta.value.split('\n').filter(l=>l.trim());ask(lastWord(L[L.length-1]||''))};
 const pickWord=()=>{const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
@@ -415,6 +494,74 @@ ta.addEventListener('pointerup',()=>{const w=pickWord();if(w)$('q').value=w});
 ta.addEventListener('keyup',e=>{if(e.shiftKey){const w=pickWord();if(w)$('q').value=w}});
 $('rsel').onclick=()=>ask(pickWord()||$('q').value);
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('last').click()}});
+
+// slide-up rhyme panel: opened by tapping a word (Tap words mode) or a line number
+let tapMode='rep',shCtrl=null,shRes=null;
+const cap=(w,like)=>/^[A-Z]/.test(like)&&/^[a-z]/.test(w)?w[0].toUpperCase()+w.slice(1):w;
+const setTapMode=m=>{tapMode=m;$('mRep').setAttribute('aria-pressed',String(m==='rep'));$('mAdd').setAttribute('aria-pressed',String(m==='add'));$('mRep').textContent=ctx?`Replace “${ctx.word}”`:'Replace word'};
+$('mRep').onclick=()=>setTapMode('rep');$('mAdd').onclick=()=>setTapMode('add');
+const sheetPad=()=>document.documentElement.style.setProperty('--sheetH',$('sheet').hidden?'0px':$('sheet').offsetHeight+'px');
+const showLine=i=>requestAnimationFrame(()=>{const sc=scroller(),top=sc.getBoundingClientRect().top+16+i*32-sc.scrollTop;
+ const limit=$('sheet').hidden?sc.getBoundingClientRect().bottom:$('sheet').getBoundingClientRect().top;
+ if(top+40>limit)sc.scrollTop+=top+40-limit;else if(top<sc.getBoundingClientRect().top)sc.scrollTop-=sc.getBoundingClientRect().top-top+8});
+const openSheet=async(c,m)=>{ctx=c;setTapMode(m||'rep');$('shWord').textContent=c.word;$('shLine').textContent='· line '+(c.i+1);
+ $('sheet').hidden=false;updateBar();draw();
+ $('words').querySelector('.wd.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ shCtrl?.abort();shCtrl=new AbortController();const sig=shCtrl.signal;shRes=null;$('shStatus').textContent='Finding rhymes…';$('shOut').innerHTML=SKEL;sheetPad();showLine(c.i);
+ try{const{r,src}=await getRhymes(c.word,sig);if(sig.aborted)return;shRes={word:c.word,r};$('shStatus').textContent=src;renderSheet();showLine(c.i)}catch{}};
+const closeSheet=()=>{if($('sheet').hidden&&!ctx)return;shCtrl?.abort();$('sheet').hidden=true;ctx=null;shRes=null;sheetPad();draw();updateBar()};
+const renderSheet=()=>{if(!shRes||$('sheet').hidden)return;const{word,r}=shRes;
+ const grp=(t,a)=>{a=arr(a);return a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
+ const ls=arr(r.lines);
+ $('shOut').innerHTML=(grp('Perfect rhymes',r.perfect)+grp('Near rhymes',r.near)+grp('Multi-syllable',r.multi)
+  +(ls.length?`<h3 class="g">Line ideas <span>${ls.length}</span></h3><ul class="lines">${ls.map(x=>`<li><q>${esc(x)}</q><small>${lineSyl(x)} syl</small><button type="button" class="sm" data-l="${esc(x)}">Add below</button></li>`).join('')}</ul>`:''))
+  ||'<p class="empty">No rhymes found for this word.</p>';sheetPad()};
+const edit=(a,b,text)=>{hist.push(ta.value);ta.value=ta.value.slice(0,a)+text+ta.value.slice(b);change({lyrics:ta.value})};
+const applyRhyme=w=>{if(!ctx||!cs())return;
+ // the lyrics may have changed since the panel opened: only edit if the word is still where it was
+ if(ta.value.slice(ctx.a,ctx.b)!==ctx.word){toast('The lyrics changed. Tap the word again.');closeSheet();return}
+ if(tapMode==='rep'){const t=cap(w,ctx.word);edit(ctx.a,ctx.b,t);ctx={...ctx,b:ctx.a+t.length,word:t};toast(`Replaced with “${t}”`)}
+ else{let end=ta.value.indexOf('\n',ctx.a);if(end<0)end=ta.value.length;let s=end;while(s>0&&/[ \t]/.test(ta.value[s-1]))s--;
+  edit(s,end,' '+w);ctx={a:s+1,b:s+1+w.length,i:ctx.i,word:w};tapMode='rep';toast(`Added “${w}”. Tap another rhyme to swap it.`)}
+ setTapMode(tapMode);draw()};
+const addBelow=line=>{if(!ctx||!cs())return;let end=ta.value.indexOf('\n',ctx.a);if(end<0)end=ta.value.length;edit(end,end,'\n'+line);draw();toast('Line added')};
+$('shOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.w!=null)applyRhyme(b.dataset.w);else if(b.dataset.s!=null)toggleFav(b.dataset.s,b.dataset.for);else if(b.dataset.l!=null)addBelow(b.dataset.l)});
+$('shX').onclick=closeSheet;
+let dragY=null;
+$('grab').addEventListener('pointerdown',e=>{dragY=e.clientY;$('grab').setPointerCapture(e.pointerId)});
+$('grab').addEventListener('pointermove',e=>{if(dragY!=null)$('sheet').style.transform=`translateY(${Math.max(0,e.clientY-dragY)}px)`});
+$('grab').addEventListener('pointerup',e=>{if(dragY==null)return;const dy=e.clientY-dragY;dragY=null;$('sheet').style.transform='';if(dy>70)closeSheet()});
+$('grab').addEventListener('pointercancel',()=>{dragY=null;$('sheet').style.transform=''});
+addEventListener('resize',()=>{sheetPad();updateBar()});
+
+// rhyme bar above the phone keyboard: rhymes for the line above, so you can write toward them
+let barIdx=0,barLine=-1,barTimer=null,barCtrl=null,barWord='';
+const barCands=()=>{const L=ta.value.split('\n'),ci=ta.value.slice(0,ta.selectionStart).split('\n').length-1,c=[];
+ for(let j=ci-1;j>=0&&c.length<2;j--){const w=lastWord(L[j]);if(w)c.push({w,lab:'Line '+(j+1)})}
+ const cur=lastWord(L[ci]||'');if(cur)c.push({w:cur,lab:'This line'});
+ return{ci,c:c.filter((x,k,a)=>a.findIndex(y=>y.w.toLowerCase()===x.w.toLowerCase())===k)}};
+const placeBar=()=>{const bar=$('rbar');if(bar.hidden)return;const vv=window.visualViewport;const bottom=vv?vv.offsetTop+vv.height:innerHeight;
+ bar.style.top=(bottom-bar.offsetHeight)+'px';document.documentElement.style.setProperty('--barH',bar.offsetHeight+'px')};
+const updateBar=()=>{const bar=$('rbar');
+ if(!(phone()&&!wordsOn&&document.activeElement===ta&&$('sheet').hidden&&cs())){bar.hidden=true;document.body.classList.remove('typing');document.documentElement.style.setProperty('--barH','0px');return}
+ document.body.classList.add('typing');bar.hidden=false;placeBar();
+ const{ci,c}=barCands();if(ci!==barLine){barLine=ci;barIdx=0}
+ if(!c.length){$('rbT').textContent='Rhymes';$('rbT').disabled=true;$('rbC').innerHTML='<span class="none">Write a line, and rhymes for it show up here</span>';barWord='';return}
+ const t=c[barIdx%c.length];$('rbT').innerHTML=`${esc(t.lab)}: <b>${esc(t.w)}</b>`;$('rbT').disabled=c.length<2;
+ if(t.w===barWord)return;barWord=t.w;clearTimeout(barTimer);$('rbC').innerHTML='<span class="none">Finding rhymes…</span>';
+ barTimer=setTimeout(async()=>{barCtrl?.abort();barCtrl=new AbortController();const sig=barCtrl.signal,w=t.w;
+  try{const{r}=await getRhymes(w,sig);if(sig.aborted||barWord!==w)return;
+   const list=[...arr(r.perfect),...arr(r.near)].filter((x,k,a)=>a.indexOf(x)===k).slice(0,24);
+   $('rbC').innerHTML=list.length?list.map(x=>`<button type="button" data-w="${esc(x)}">${esc(x)}<small>${sylW(x)}</small></button>`).join(''):'<span class="none">No rhymes found</span>';$('rbC').scrollLeft=0}catch{}},250)};
+// keep the keyboard open when tapping the bar
+$('rbar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('rbT').onclick=()=>{barIdx++;barWord='';ta.focus({preventScroll:true});updateBar()};
+$('rbC').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;ta.focus({preventScroll:true});insert(b.dataset.w);updateBar()});
+for(const ev of['focus','input','keyup','click'])ta.addEventListener(ev,updateBar);
+ta.addEventListener('blur',()=>setTimeout(updateBar,60));
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta)updateBar()});
+window.visualViewport?.addEventListener('resize',placeBar);window.visualViewport?.addEventListener('scroll',placeBar);
 
 // incoming data from whichever store is in use
 const applySongs=(list,complete)=>{const seen=new Set();
