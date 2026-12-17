@@ -65,6 +65,12 @@ button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-co
 #list b{font-weight:600;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list span{color:var(--soft);font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list small{color:var(--soft);font-size:12px}
+#list li{position:relative}
+#list button[data-id]{padding-right:44px}
+#list .rm{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--soft);opacity:0}
+#list li:hover .rm,#list .rm:focus-visible{opacity:1}
+#list .rm:hover{background:var(--hover);color:#d92d20}
+@media (hover:none){#list .rm{opacity:1}}
 #list .none{color:var(--soft);padding:16px 10px;font-size:14px}
 #mode{padding:10px 14px;border-top:1px solid var(--line);margin:0;font-size:12.5px}
 #mode[data-state=wait]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d97706;margin-right:6px;vertical-align:1px}
@@ -515,10 +521,10 @@ const fmt=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateStr
 const renderList=()=>{const q=$('find').value.toLowerCase().trim();
  const arr=[...songs.values()].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(s=>!q||String(s.title||'').toLowerCase().includes(q)||String(s.lyrics||'').toLowerCase().includes(q));
  $('list').innerHTML=arr.length?arr.map(s=>{const first=String(s.lyrics||'').split('\n').find(l=>l.trim())||'No lyrics yet';
-  return`<li><button type="button" data-id="${esc(s.id)}" aria-current="${s.id===cur}"><b>${esc(s.title||'Untitled song')}</b><span>${esc(first)}</span><small>${esc(s.style||'')}${s.updated?' · '+esc(fmt(s.updated)):''}</small></button></li>`}).join('')
+  return`<li><button type="button" data-id="${esc(s.id)}" aria-current="${s.id===cur}"><b>${esc(s.title||'Untitled song')}</b><span>${esc(first)}</span><small>${esc(s.style||'')}${s.updated?' · '+esc(fmt(s.updated)):''}</small></button><button type="button" class="rm" data-rm="${esc(s.id)}" aria-label="Delete ${esc(s.title||'Untitled song')}" title="Delete song"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></li>`}).join('')
   :`<li class="none">${!loaded?'Loading songs…':q?'No songs match.':'No songs yet. Tap “New song” to start.'}</li>`;
  $('count').textContent=songs.size||''};
-$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){open(b.dataset.id);pane('write')}});
+$('list').addEventListener('click',e=>{const r=e.target.closest('button[data-rm]');if(r){askDel(r.dataset.rm);return}const b=e.target.closest('button[data-id]');if(b){open(b.dataset.id);pane('write')}});
 $('find').addEventListener('input',renderList);
 
 const showEditor=()=>{const s=cs();$('ed').hidden=!s;$('edEmpty').hidden=!!s;
@@ -542,10 +548,12 @@ const create=(lyrics,title,style)=>{if(!store)return;const id=newId();const s={i
 $('new').onclick=()=>create('');$('new2').onclick=()=>create('');
 $('sample').onclick=()=>create(SAMPLE,'County Line','Country');
 
-$('del').onclick=()=>{const s=cs();if(!s)return;$('mTitle').textContent=`Delete “${s.title||'Untitled song'}”?`;$('modal').hidden=false;$('mNo').focus()};
-$('mNo').onclick=()=>{$('modal').hidden=true};
-$('mYes').onclick=()=>{const id=cur;$('modal').hidden=true;if(pend===id){pend=null;clearTimeout(timer)}
- songs.delete(id);local.delete(id);cur=pickLatest();hist=[];showEditor();renderList();toast('Song deleted');
+let delId=null;
+const askDel=id=>{const s=songs.get(id);if(!s)return;delId=id;$('mTitle').textContent=`Delete “${s.title||'Untitled song'}”?`;$('modal').hidden=false;$('mNo').focus()};
+$('del').onclick=()=>{if(cur)askDel(cur)};
+$('mNo').onclick=()=>{$('modal').hidden=true;delId=null};
+$('mYes').onclick=()=>{const id=delId;delId=null;$('modal').hidden=true;if(!id||!songs.has(id))return;if(pend===id){pend=null;clearTimeout(timer)}
+ songs.delete(id);local.delete(id);if(cur===id){cur=pickLatest();hist=[];closeSheet()}showEditor();renderList();toast('Song deleted');
  Promise.resolve(store?.delSong(id)).catch(()=>toast("Couldn't delete the song"))};
 
 // edit helpers
