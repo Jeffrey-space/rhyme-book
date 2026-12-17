@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyme book</title>
+<meta name="claude:search" content="A songwriting app for writing lyrics and finding rhymes. You keep a library of songs, write in an editor with line numbers, syllable counts and colour-coded rhyme groups, and get perfect, near and multi-syllable rhymes plus line ideas you can star as favourites. It has a dark studio mode and a phone layout with bottom tabs. Also known as a rhyming dictionary or lyric notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f1,#0f0f11);--panel:light-dark(#ffffff,#18181b);--ink:light-dark(#141416,#ededee);
+--soft:light-dark(#6b6b73,#9a9aa3);--line:light-dark(#e6e6e3,#2a2a2f);--hover:light-dark(#f2f2ef,#222226);
+--acc:#ff4f3a;--accInk:#fff;--focus:light-dark(#141416,#ededee);--sel:light-dark(#fff0ed,#2b1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.studio{color-scheme:dark;--bg:#09090b;--panel:#121215;--ink:#f1f1f3;--soft:#8d8d98;--line:#25252b;--hover:#1c1c21;--focus:#f1f1f3;--sel:#2a1512}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(1.5vw,14px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px Inter Tight,Inter,sans-serif;white-space:nowrap}
+.brand svg{flex:none}
+.grow{flex:1}
+#title{font:600 16px Inter,sans-serif;border:1px solid transparent;background:transparent;padding:0 10px;width:min(300px,100%)}
+#title:hover:not(:disabled){border-color:var(--line)}
+input,select,button{font:15px Inter,sans-serif;min-height:40px;border-radius:8px;color:var(--ink)}
+select,input{border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
+button{border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:hover{background:var(--hover)}
+button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+button.pri:hover{filter:brightness(.95)}
+button.sm{min-height:32px;font-size:13px;padding:0 10px}
+button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#save{font-size:13px;color:var(--soft);white-space:nowrap}
+.app{flex:1;min-height:520px;display:grid;grid-template-columns:260px minmax(0,1fr) minmax(300px,380px);gap:14px;padding:14px max(1.5vw,14px);width:100%;max-width:1600px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.head h2{font:600 14px Inter,sans-serif;margin:0;display:flex;gap:6px;align-items:center}
+.meta{color:var(--soft);font-size:13px}
+#count{color:var(--soft);font-weight:500}
+/* library */
+#find{margin:10px 12px 4px}
+#list{list-style:none;margin:0;padding:4px 6px;overflow:auto;flex:1}
+#list button{display:grid;width:100%;text-align:left;justify-items:start;border:0;background:transparent;border-radius:8px;padding:10px;gap:1px;min-height:0}
+#list button:hover{background:var(--hover)}
+#list button[aria-current=true]{background:var(--sel)}
+#list b{font-weight:600;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list span{color:var(--soft);font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list small{color:var(--soft);font-size:12px}
+#list .none{color:var(--soft);padding:16px 10px;font-size:14px}
+#mode{padding:10px 14px;border-top:1px solid var(--line);margin:0;font-size:12.5px}
+/* editor */
+.ed{display:grid;grid-template-columns:76px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+.ed[hidden],#edEmpty[hidden]{display:none}
+#gut{border-right:1px solid var(--line);padding:16px 0;font:500 13px/32px Inter,sans-serif;color:var(--soft);overflow:hidden}
+#gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:center;padding-left:6px}
+#gutIn b{font-weight:600;text-align:center;border-radius:5px;font-size:12px;line-height:20px;height:20px;color:#fff}
+#gutIn .n{text-align:right;padding-right:6px;opacity:.6}
+textarea{border:0;resize:none;background:transparent;color:var(--ink);font:400 18px/32px Inter,sans-serif;padding:16px 18px;outline:none;white-space:pre;overflow:auto;height:100%}
+html.studio textarea{font-size:19px;letter-spacing:.005em}
+html.studio #edCard{box-shadow:0 30px 90px -50px rgba(255,79,58,.55)}
+textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+#edEmpty{flex:1;display:grid;place-content:center;text-align:center;gap:12px;padding:30px}
+#edEmpty h3{font:700 24px/1.15 Inter Tight,Inter,sans-serif;margin:0}
+#edEmpty p{margin:0;color:var(--soft)}
+#edEmpty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.foot{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.foot b{color:var(--ink);font-weight:600}
+/* rhymes */
+#f{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#q{flex:1}
+.seg{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap}
+.seg button{min-height:32px;padding:0 10px;font-size:13px;border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#res{padding:6px 14px 16px;overflow:auto;flex:1}
+#target{font:600 20px Inter Tight,Inter,sans-serif;margin:10px 0 2px}
+#status{font-size:13px;color:var(--soft);min-height:1.4em;margin:0}
+h3.g{font:600 12px Inter,sans-serif;color:var(--soft);margin:16px 0 8px;display:flex;gap:6px}
+h3.g span{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;border-radius:8px;background:var(--hover);border:1px solid transparent}
+.chip:hover{border-color:var(--line)}
+.chip button{border:0;background:transparent;min-height:34px;font-size:15px}
+.chip .w{padding:0 4px 0 12px}
+.chip .w small{font-size:11px;color:var(--soft);margin-left:5px;font-weight:600}
+.chip .star{padding:0 9px 0 5px;color:var(--soft)}
+.chip .star[aria-pressed=true]{color:var(--acc)}
+.chip .star[aria-pressed=true] path{fill:currentColor}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lines li:last-child{border-bottom:0}
+.lines q{flex:1;quotes:none;font-size:15px}
+.lines small{color:var(--soft);font-size:12px;white-space:nowrap}
+.empty{color:var(--soft);padding:24px 0;text-align:center}
+.empty svg{display:block;margin:0 auto 10px;opacity:.5}
+kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.sk{height:34px;border-radius:8px;background:var(--hover);display:inline-block}
+@media(prefers-reduced-motion:no-preference){.sk{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.4}}#lib{transition:transform .2s}}
+/* overlays */
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;z-index:40}
+#toast.on{opacity:1}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+#modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);z-index:30;padding:16px}
+#modal[hidden]{display:none}
+#modal div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:380px;width:100%}
+#modal h3{margin:0 0 6px;font:700 18px Inter Tight,Inter,sans-serif}
+#modal p{margin:0 0 16px;color:var(--soft)}
+#modal .row{display:flex;gap:8px;justify-content:flex-end}
+button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
+.tabs{display:none}
+#libBtn{display:none}
+.icon{padding:0 10px}
+/* tablet: library becomes a drawer */
+@media(max-width:1099px){
+ .app{grid-template-columns:minmax(0,1fr) minmax(280px,350px)}
+ #libBtn{display:inline-flex}
+ #lib{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:20;border-radius:0 12px 12px 0;transform:translateX(-105%)}
+ body[data-pane=songs] #lib{transform:none}
+ body[data-pane=songs] #scrim{display:block}
+}
+/* phone: one pane at a time with bottom tabs */
+@media(max-width:759px){
+ .bar{padding:8px 12px}
+ .brand span,.hs{display:none}
+ #title{order:5;width:100%;flex-basis:100%}
+ .app{grid-template-columns:minmax(0,1fr);padding:10px 10px calc(76px + env(safe-area-inset-bottom,0px));min-height:0}
+ #libBtn{display:none}
+ #lib{position:static;transform:none;width:auto;border-radius:12px}
+ .app>.card{display:none}
+ body[data-pane=songs] #lib,body[data-pane=write] #edCard,body[data-pane=rhymes] #rh{display:flex}
+ body[data-pane=songs] #scrim{display:none}
+ .ed{grid-template-columns:62px minmax(0,1fr)}
+ #gutIn div{grid-template-columns:16px 26px 18px;padding-left:2px}
+ textarea{font-size:17px;padding:16px 12px}
+ .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ .tabs button{flex:1;flex-direction:column;gap:2px;border:0;background:transparent;font-size:12px;min-height:54px;color:var(--soft)}
+ .tabs button[aria-current=page]{color:var(--acc);font-weight:600}
+}
+</style>
+</head>
+<body data-pane="write">
+<header class="bar">
+ <button id="libBtn" class="icon" type="button" aria-label="Songs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#ff4f3a"/><path d="M8 17.5V8.5l10-2v9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.2" fill="#fff"/><circle cx="16.5" cy="15.5" r="2.2" fill="#fff"/></svg><span>Rhyme book</span></div>
+ <input id="title" aria-label="Song title" placeholder="Song title" autocomplete="off">
+ <select id="style" aria-label="Song style"><option>Pop</option><option>Country</option><option>Hip-hop</option><option>R&amp;B</option><option>Ballad</option><option>Rock</option><option>Folk</option></select>
+ <span id="save" role="status"></span>
+ <span class="grow"></span>
+ <button id="studio" class="tog" type="button" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Studio</button>
+ <button id="undo" class="hs" type="button">Undo</button>
+ <button id="copy" type="button">Copy</button>
+</header>
+<div class="app">
+<aside id="lib" class="card" aria-labelledby="h-lib">
+ <div class="head"><h2 id="h-lib">Songs <span id="count"></span></h2><button id="new" class="pri sm" type="button">+ New song</button></div>
+ <input id="find" placeholder="Search songs and lyrics" aria-label="Search songs" autocomplete="off">
+ <ul id="list"><li class="none">Loading songs…</li></ul>
+ <p id="mode" class="meta"></p>
+</aside>
+<section id="edCard" class="card" aria-labelledby="h-ed">
+ <div class="head"><h2 id="h-ed">Lyrics</h2><div style="display:flex;gap:6px"><button id="rsel" class="sm" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
+ <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button></div></div>
+ <div class="ed" id="ed" hidden>
+  <div id="gut" aria-hidden="true"><div id="gutIn"></div></div>
+  <textarea id="lyrics" wrap="off" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
+ </div>
+ <div class="foot"><span><b id="cLines">0</b> lines</span><span><b id="cWords">0</b> words</span><span>Letters mark rhyme groups · numbers are syllables</span></div>
+</section>
+<section id="rh" class="card" aria-labelledby="h-rh">
+ <div class="head"><h2 id="h-rh">Rhymes</h2><button id="last" class="sm" type="button">Rhyme last line</button></div>
+ <form id="f"><input id="q" placeholder="Word or phrase" aria-label="Word or phrase to rhyme" autocomplete="off"><button class="pri" id="go" type="submit">Find</button></form>
+ <div class="seg" id="seg" role="group" aria-label="Filter results"></div>
+ <div id="res" aria-live="polite"><div id="target"></div><p id="status"></p><div id="out"></div></div>
+</section>
+</div>
+<nav class="tabs" aria-label="Sections">
+ <button type="button" data-p="songs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Songs</button>
+ <button type="button" data-p="write"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Write</button>
+ <button type="button" data-p="rhymes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Rhymes</button>
+</nav>
+<div id="scrim"></div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div><h3 id="mTitle">Delete song?</h3><p>This removes the song and its lyrics. It can't be undone.</p><div class="row"><button id="mNo" type="button">Cancel</button><button id="mYes" class="danger" type="button">Delete</button></div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ta=$('lyrics'),out=$('out'),st=$('status'),tg=$('target');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#ff4f3a','#2f6fed','#16a34a','#d97706','#9333ea','#0891b2','#db2777','#65a30d'];
+const STAR='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const SAMPLE='Drove out past the county line tonight\nHeadlights cutting through the rain\nEvery song on the radio feels right\nBut none of them can say your name\n\nYou left a candle burning in the hall';
+const EMPTY='<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Pick a word in your lyrics, or type one above.<br><kbd>Ctrl</kbd> + <kbd>Enter</kbd> rhymes your last line.</div>';
+
+// rhyme + syllable heuristics
+const norm=w=>w.toLowerCase().replace(/[^a-z]/g,'')
+ .replace(/ight$/,'ite').replace(/igh$/,'i').replace(/ain$/,'ane').replace(/ay$/,'ai').replace(/ey$/,'ai')
+ .replace(/eigh/,'ai').replace(/ow$/,'o').replace(/oe$/,'o').replace(/ire$/,'ier').replace(/yre$/,'ier').replace(/ame$/,'aim')
+ .replace(/all$/,'aul').replace(/awl$/,'aul').replace(/ought$/,'ot').replace(/ear$/,'eer').replace(/ere$/,'eer')
+ .replace(/y$/,'ee').replace(/ie$/,'i').replace(/eart$/,'art').replace(/one$/,'oan').replace(/own$/,'oan');
+const key=w=>{const n=norm(w);const m=n.match(/[aeiou]+[^aeiou]+e$|[aeiou]+[^aeiou]*$/);return m?m[0]:n};
+const lastWord=l=>(String(l).trim().match(/[A-Za-z']+(?=[^A-Za-z']*$)/)||[''])[0];
+const syl=w=>{w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;
+ w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1};
+const lineSyl=l=>(String(l).match(/[A-Za-z']+/g)||[]).reduce((a,w)=>a+syl(w),0);
+const WORDS='night light tight fight bright right sight white bite kite write flight might sky high fly lie cry why goodbye try die eye by rain pain chain again plain lane train vain name shame flame same game frame came blame claim fire desire higher wire tire liar choir hall fall call all wall small crawl ball heart start apart part dark spark art love above glove dove time line mine shine sign fine wine divine design free me see be sea tree key away stay day way say play gray okay pray stray alone stone home phone known bone grown own tonight alright gone on song long strong wrong along belong door more floor shore before war road cold gold told old hold soul roll whole control slow go know show glow snow below though dream seem team stream gleam beam ride side pride inside wide tide hide cried denied burn turn learn return yearn town down crown around ground sound found drown lost cost frost crossed tears years fears clear near here dear disappear'.split(' ');
+const localRhymes=w=>{const k=key(w),lw=w.toLowerCase();return[...new Set(WORDS.filter(x=>x!==lw&&key(x)===k))]};
+
+// state
+let db=null,base=null,mem=true,loaded=false,cur=null,pend=null,timer=null,chain=Promise.resolve(),restoreDraft=null;
+const songs=new Map(),favs=new Map(),local=new Set();
+let hist=[],filter='All',last=null,claude=null,ctrl=null;
+const cs=()=>cur?songs.get(cur):null;
+const pickLatest=()=>[...songs.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]?.id||null;
+const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const phone=()=>matchMedia('(max-width:759px)').matches;
+
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const setSave=t=>{$('save').textContent=t};
+
+// studio mode
+const setStudio=on=>{document.documentElement.classList.toggle('studio',on);$('studio').setAttribute('aria-pressed',String(on));try{localStorage.setItem('rb-studio',on?'1':'')}catch{}};
+let s0=false;try{s0=!!localStorage.getItem('rb-studio')}catch{}
+setStudio(s0);
+$('studio').onclick=()=>setStudio(!document.documentElement.classList.contains('studio'));
+
+// panes
+const pane=p=>{document.body.dataset.pane=p;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===p?'page':'false'))};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pane(b.dataset.p)});
+$('libBtn').onclick=()=>pane(document.body.dataset.pane==='songs'?'write':'songs');
+$('scrim').onclick=()=>pane('write');
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
+
+// gutter
+const sync=()=>{$('gutIn').style.transform=`translateY(${-ta.scrollTop}px)`};
+const draw=()=>{const L=ta.value.split('\n');const keys=L.map(l=>{const w=lastWord(l);return w?key(w):null});
+ const cnt={};keys.forEach(k=>k&&(cnt[k]=(cnt[k]||0)+1));const map={};let next=0;
+ $('gutIn').innerHTML=L.map((l,i)=>{const k=keys[i];let b='<span></span>';
+  if(k&&cnt[k]>1){if(!(k in map))map[k]=next++;const n=map[k];b=`<b style="background:${COLORS[n%COLORS.length]}">${String.fromCharCode(65+n%26)}</b>`}
+  const s=l.trim()?lineSyl(l):'';return`<div><span class="n">${i+1}</span>${b}<span style="text-align:right">${s}</span></div>`}).join('');
+ $('cLines').textContent=L.filter(l=>l.trim()).length;$('cWords').textContent=(ta.value.match(/[A-Za-z']+/g)||[]).length;sync()};
+ta.addEventListener('scroll',sync);
+
+// library
+const fmt=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
+const renderList=()=>{const q=$('find').value.toLowerCase().trim();
+ const arr=[...songs.values()].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(s=>!q||String(s.title||'').toLowerCase().includes(q)||String(s.lyrics||'').toLowerCase().includes(q));
+ $('list').innerHTML=arr.length?arr.map(s=>{const first=String(s.lyrics||'').split('\n').find(l=>l.trim())||'No lyrics yet';
+  return`<li><button type="button" data-id="${esc(s.id)}" aria-current="${s.id===cur}"><b>${esc(s.title||'Untitled song')}</b><span>${esc(first)}</span><small>${esc(s.style||'')}${s.updated?' · '+esc(fmt(s.updated)):''}</small></button></li>`}).join('')
+  :`<li class="none">${!loaded?'Loading songs…':q?'No songs match.':'No songs yet. Tap “New song” to start.'}</li>`;
+ $('count').textContent=songs.size||''};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){open(b.dataset.id);pane('write')}});
+$('find').addEventListener('input',renderList);
+
+const showEditor=()=>{const s=cs();$('ed').hidden=!s;$('edEmpty').hidden=!!s;
+ $('emptyMsg').textContent=loaded?(songs.size?'Pick a song from your list, or start a new one.':'Your songs live here. Start one from scratch or from a sample verse.'):'Loading your songs…';
+ if(s){if(ta.value!==s.lyrics)ta.value=s.lyrics||'';$('title').value=s.title||'';$('style').value=s.style||'Pop'}else{ta.value='';$('title').value=''}
+ for(const id of['title','style','rsel','del','undo'])$(id).disabled=!s;draw()};
+const open=id=>{flush();cur=id;hist=[];ta.scrollTop=0;showEditor();renderList()};
+
+// saving
+const flush=()=>{clearTimeout(timer);if(!pend)return;const s=songs.get(pend);pend=null;if(!s)return;
+ if(mem){setSave('Preview · not saved');return}
+ const data={title:s.title||'',style:s.style||'Pop',lyrics:s.lyrics||'',updated:s.updated||Date.now()};setSave('Saving…');
+ chain=chain.then(()=>db.doc(base+'/'+s.id).set(data)).then(()=>{if(!pend)setSave('Saved')},()=>{if(!pend)pend=s.id;setSave('Not saved');toast("Couldn't save. It will retry on your next edit.")})};
+const change=patch=>{const s=cs();if(!s)return;Object.assign(s,patch,{updated:Date.now()});pend=s.id;setSave('Editing…');clearTimeout(timer);timer=setTimeout(flush,700);renderList()};
+ta.addEventListener('input',()=>{change({lyrics:ta.value});draw()});
+$('title').addEventListener('input',()=>change({title:$('title').value}));
+$('style').addEventListener('change',()=>change({style:$('style').value}));
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+const create=(lyrics,title,style)=>{const id=newId();const s={id,title:title||'Untitled song',style:style||'Pop',lyrics:lyrics||'',updated:Date.now()};
+ songs.set(id,s);local.add(id);open(id);pend=id;flush();pane('write');if(!phone())ta.focus();if(!lyrics){$('title').select();$('title').focus()}};
+$('new').onclick=()=>create('');$('new2').onclick=()=>create('');
+$('sample').onclick=()=>create(SAMPLE,'County Line','Country');
+
+$('del').onclick=()=>{const s=cs();if(!s)return;$('mTitle').textContent=`Delete “${s.title||'Untitled song'}”?`;$('modal').hidden=false;$('mNo').focus()};
+$('mNo').onclick=()=>{$('modal').hidden=true};
+$('mYes').onclick=()=>{const id=cur;$('modal').hidden=true;if(pend===id){pend=null;clearTimeout(timer)}
+ songs.delete(id);local.delete(id);cur=pickLatest();hist=[];showEditor();renderList();toast('Song deleted');
+ if(!mem)chain=chain.then(()=>db.doc(base+'/'+id).delete()).catch(()=>toast("Couldn't delete the song"))};
+
+// edit helpers
+const insert=t=>{if(!cs())return;hist.push(ta.value);const s=ta.selectionStart,e=ta.selectionEnd;const pre=ta.value.slice(0,s);const sp=pre&&!/\s$/.test(pre)?' ':'';
+ ta.value=pre+sp+t+ta.value.slice(e);ta.selectionStart=ta.selectionEnd=s+sp.length+t.length;change({lyrics:ta.value});draw();toast(`Added “${t}”`)};
+const addLine=t=>{if(!cs())return;hist.push(ta.value);ta.value=ta.value.replace(/\s*$/,'')+'\n'+t;change({lyrics:ta.value});draw();toast('Line added')};
+$('undo').onclick=()=>{if(hist.length){ta.value=hist.pop();change({lyrics:ta.value});draw();toast('Undone')}else toast('Nothing to undo')};
+$('copy').onclick=async()=>{const s=cs();if(!s)return;try{await navigator.clipboard.writeText((s.title?s.title+'\n\n':'')+ta.value);toast('Lyrics copied')}catch{toast('Copy blocked here. Select the text and copy it instead.')}};
+
+// favourites
+const favKey=w=>String(w).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'word';
+const toggleFav=(w,forW)=>{const k=favKey(w);
+ if(favs.has(k)){favs.delete(k);toast(`Removed “${w}”`);if(!mem)db.doc(base+'/lists/favs/'+k).delete().catch(()=>toast("Couldn't update saved words"))}
+ else{const f={word:w,rhymeFor:forW||'',at:Date.now()};favs.set(k,f);toast(`Saved “${w}”`);if(!mem)db.doc(base+'/lists/favs/'+k).set(f).catch(()=>toast("Couldn't save the word"))}
+ refresh()};
+
+// results
+const FILTERS=[['All','All'],['Perfect','Perfect'],['Near','Near'],['Multi','Multi-syllable'],['Lines','Line ideas'],['Saved','Saved']];
+const drawSeg=()=>{$('seg').innerHTML=FILTERS.map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}">${l}${f==='Saved'&&favs.size?' · '+favs.size:''}</button>`).join('')};
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;refresh()});
+const sylW=w=>String(w).split(/\s+/).reduce((a,x)=>a+syl(x),0);
+const chip=(w,forW)=>{const on=favs.has(favKey(w));return`<span class="chip"><button type="button" class="w" data-w="${esc(w)}" title="Insert into lyrics">${esc(w)}<small>${sylW(w)}</small></button><button type="button" class="star" data-s="${esc(w)}" data-for="${esc(forW)}" aria-pressed="${on}" aria-label="${on?'Remove':'Save'} ${esc(w)}">${STAR}</button></span>`};
+const arr=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()):[];
+const renderSaved=()=>{tg.textContent='Saved words';
+ const g={};[...favs.values()].sort((a,b)=>(b.at||0)-(a.at||0)).forEach(f=>{const k=f.rhymeFor||'Other';(g[k]=g[k]||[]).push(f.word)});
+ st.textContent=favs.size?'Grouped by the word they rhyme with. Tap a word to insert it.':'';
+ out.innerHTML=favs.size?Object.entries(g).map(([k,ws])=>`<h3 class="g">For “${esc(k)}” <span>${ws.length}</span></h3><div class="chips">${ws.map(w=>chip(w,k)).join('')}</div>`).join(''):'<div class="empty">Star any rhyme to keep it here for later.</div>'};
+const refresh=()=>{drawSeg();if(filter==='Saved')return renderSaved();if(!last){tg.textContent='';st.textContent='';out.innerHTML=EMPTY;return}
+ const[word,r,src]=last;tg.textContent=word;st.textContent=src;const show=f=>filter==='All'||filter===f;
+ const block=(f,t,a)=>{a=arr(a);return show(f)&&a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
+ const ls=arr(r.lines);const lines=show('Lines')&&ls.length?`<h3 class="g">Line ideas <span>${ls.length}</span></h3><ul class="lines">${ls.map(x=>`<li><q>${esc(x)}</q><small>${lineSyl(x)} syl</small><button type="button" class="sm" data-l="${esc(x)}">Add</button></li>`).join('')}</ul>`:'';
+ const html=block('Perfect','Perfect rhymes',r.perfect)+block('Near','Near rhymes',r.near)+block('Multi','Multi-syllable',r.multi)+lines;
+ out.innerHTML=html||'<p class="empty">Nothing in this group. Try another filter or word.</p>'};
+const show=(word,r,src)=>{last=[word,r||{},src];refresh()};
+out.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.w!=null)insert(b.dataset.w);else if(b.dataset.s!=null)toggleFav(b.dataset.s,b.dataset.for);else if(b.dataset.l!=null)addLine(b.dataset.l)});
+
+window.claude?.use?.('sample').then(s=>{claude=s}).catch(()=>{});
+const ask=async text=>{
+ text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved')filter='All';if(phone())pane('rhymes');
+ const isPhrase=/\s/.test(text);
+ if(!claude){show(text,{perfect:localRhymes(lastWord(text))},'Built-in word list · open on claude.ai for near rhymes and line ideas');return}
+ ctrl?.abort();ctrl=new AbortController();last=null;drawSeg();
+ tg.textContent=text;st.textContent='Finding rhymes…';out.innerHTML=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
+ const s=cs();
+ const prompt=`You are a rhyming assistant for a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}".
+Target ${isPhrase?'phrase':'word'}: "${text}"
+Lyrics so far (for context, mood and meter):
+"""
+${ta.value}
+"""
+Return ONLY JSON: {"perfect":[up to 12 single words that perfectly rhyme with the ${isPhrase?'last stressed sound of the phrase':'word'}],"near":[up to 10 slant/near rhymes],"multi":[up to 8 multi-syllable or multi-word rhymes that match ${isPhrase?'the rhythm of the whole phrase':'the word'}],"lines":[4 fresh lyric lines in the style and mood of the song that end on a rhyme for it and roughly match the syllable count of the line it sits in]}.
+Prefer singable, natural words; avoid obscure ones and avoid repeating the target.`;
+ try{const r=await claude.json(prompt,{signal:ctrl.signal,modelTier:'quick'});show(text,r&&typeof r==='object'?r:{},'Suggestions by Claude')}
+ catch(e){if(e?.name==='AbortError')return;if(e?.code==='not_granted')claude=null;
+  show(text,{perfect:localRhymes(lastWord(text))},e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list')}};
+$('f').addEventListener('submit',e=>{e.preventDefault();ask($('q').value)});
+$('last').onclick=()=>{const L=ta.value.split('\n').filter(l=>l.trim());ask(lastWord(L[L.length-1]||''))};
+const pickWord=()=>{const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
+ if(e>s){const t=v.slice(s,e).trim();return t.length<60?t:''}
+ let a=s,b=s;while(a>0&&/[A-Za-z']/.test(v[a-1]))a--;while(b<v.length&&/[A-Za-z']/.test(v[b]))b++;return v.slice(a,b)};
+ta.addEventListener('pointerup',()=>{const w=pickWord();if(w)$('q').value=w});
+ta.addEventListener('keyup',e=>{if(e.shiftKey){const w=pickWord();if(w)$('q').value=w}});
+$('rsel').onclick=()=>ask(pickWord()||$('q').value);
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('last').click()}});
+
+// data
+const applyDraft=()=>{const d=restoreDraft;if(!d||!songs.has(d.id))return;restoreDraft=null;const s=songs.get(d.id);
+ Object.assign(s,{lyrics:d.lyrics??s.lyrics,title:d.title??s.title,style:d.style??s.style,updated:Date.now()});if(cur===d.id)showEditor();pend=d.id;flush()};
+const boot=async()=>{
+ const c=window.claude;let d=null,u=null;
+ if(c?.use){const to=new Promise(r=>setTimeout(()=>r([null,null]),10000));[d,u]=await Promise.race([Promise.all([c.use('db'),c.use('user')]).catch(()=>[null,null]),to])}
+ if(d&&u){try{const id=await u.id();if(id){db=d;base='data/users/'+id;mem=false}}catch{}}
+ if(mem){songs.set('sample',{id:'sample',title:'County Line',style:'Country',lyrics:SAMPLE,updated:Date.now()});loaded=true;
+  if(!cur||!songs.has(cur))cur='sample';$('mode').textContent='Preview mode: songs and starred words aren’t kept. Open it on claude.ai while signed in to save them.';
+  showEditor();renderList();applyDraft();return}
+ $('mode').textContent='Your songs and starred words are saved to your account and private to you.';
+ const t=setTimeout(()=>{if(!loaded){$('emptyMsg').textContent="Couldn't load your songs. Check your connection and reopen the page.";$('list').innerHTML='<li class="none">Couldn’t load songs.</li>'}},10000);
+ db.collection(base).onSnapshot(snap=>{
+  const seen=new Set();
+  snap.docs.forEach(x=>{if(x.id==='lists')return;seen.add(x.id);local.delete(x.id);const v=x.data()||{};const s=songs.get(x.id);
+   if(!s){songs.set(x.id,{id:x.id,title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});return}
+   if(pend===x.id)return;
+   const lyr=v.lyrics!==s.lyrics;Object.assign(s,{title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});
+   if(x.id===cur){if(lyr&&document.activeElement!==ta){ta.value=s.lyrics||'';draw()}if(document.activeElement!==$('title'))$('title').value=s.title||'';$('style').value=s.style||'Pop'}});
+  const fresh=!snap.metadata?.fromCache;
+  if(fresh)for(const id of[...songs.keys()])if(!seen.has(id)&&!local.has(id)&&id!==pend)songs.delete(id);
+  const was=loaded;if(fresh||seen.size){loaded=true;clearTimeout(t)}
+  if(loaded&&(!cur||!songs.has(cur))){cur=pickLatest();showEditor()}else if(!was&&loaded)showEditor();
+  renderList();applyDraft()},
+ ()=>{clearTimeout(t);$('emptyMsg').textContent="Couldn't load your songs. Reopen the page to try again.";$('list').innerHTML='<li class="none">Couldn’t load songs.</li>'});
+ db.collection(base+'/lists/favs').onSnapshot(snap=>{favs.clear();snap.docs.forEach(x=>{const v=x.data()||{};if(v.word)favs.set(x.id,v)});refresh()},()=>{});
+};
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>{const p=pend&&songs.get(pend);return{cur,q:$('q').value,pane:document.body.dataset.pane,filter,last,draft:p?{id:p.id,lyrics:p.lyrics,title:p.title,style:p.style}:null}});
+const start=d=>{d=d||{};if(d.cur)cur=d.cur;if(d.q)$('q').value=d.q;pane(d.pane||'write');if(d.filter)filter=d.filter;if(d.last)last=d.last;restoreDraft=d.draft||null;refresh();showEditor();renderList();boot()};
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
