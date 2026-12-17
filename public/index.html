@@ -34,6 +34,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 #title:hover:not(:disabled){border-color:var(--line)}
 input,select,button{font:15px Inter,sans-serif;min-height:40px;border-radius:8px;color:var(--ink)}
 select,input{border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
+select{appearance:none;-webkit-appearance:none;padding:0 34px 0 12px;cursor:pointer;font-weight:500;
+ background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8a93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center}
+select:hover:not(:disabled){background-color:var(--hover)}
+select option{background:var(--panel);color:var(--ink)}
+select:focus,input:focus-visible{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 button{border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 button:hover{background:var(--hover)}
 button[hidden]{display:none}
@@ -45,7 +50,7 @@ button.link{border:0;background:none;padding:0;min-height:0;color:var(--ink);tex
 button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #save{font-size:13px;color:var(--soft);white-space:nowrap}
-.app{flex:1;min-height:520px;display:grid;grid-template-columns:260px minmax(0,1fr) minmax(300px,380px);gap:14px;padding:14px max(1.5vw,14px);width:100%;max-width:1600px;margin:0 auto}
+.app{flex:1;min-height:360px;display:grid;grid-template-columns:260px minmax(0,1fr) minmax(300px,380px);gap:14px;padding:14px max(1.5vw,14px);width:100%;max-width:1600px;margin:0 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .head h2{font:600 14px Inter,sans-serif;margin:0;display:flex;gap:6px;align-items:center}
@@ -64,10 +69,10 @@ button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-co
 #mode{padding:10px 14px;border-top:1px solid var(--line);margin:0;font-size:12.5px}
 #mode[data-state=wait]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d97706;margin-right:6px;vertical-align:1px}
 /* editor */
-.ed{display:grid;grid-template-columns:76px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+.ed{display:grid;grid-template-columns:86px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .ed[hidden],#edEmpty[hidden]{display:none}
 #gut{border-right:1px solid var(--line);padding:16px 0;font:500 13px/32px Inter,sans-serif;color:var(--soft);overflow:hidden}
-#gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:center;padding-left:6px}
+#gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:center;padding-left:6px;padding-right:12px}
 #gutIn b{font-weight:600;text-align:center;border-radius:5px;font-size:12px;line-height:20px;height:20px;color:#fff}
 #gutIn .n{text-align:right;padding-right:6px;opacity:.6}
 textarea{border:0;resize:none;background:transparent;color:var(--ink);font:400 18px/32px Inter,sans-serif;padding:16px 18px;outline:none;white-space:pre;overflow:auto;height:100%}
@@ -79,7 +84,9 @@ textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 #edEmpty p{margin:0;color:var(--soft)}
 #edEmpty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .foot{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
-.foot b{color:var(--ink);font-weight:600}
+#counts{font-weight:500;white-space:nowrap}
+#counts b{color:var(--ink);font-weight:600}
+@media(max-height:600px){.foot{display:none}}
 /* rhymes */
 #f{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 #q{flex:1}
@@ -156,9 +163,10 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  .app>.card{display:none}
  body[data-pane=songs] #lib,body[data-pane=write] #edCard,body[data-pane=rhymes] #rh{display:flex}
  body[data-pane=songs] #scrim{display:none}
- .ed{grid-template-columns:62px minmax(0,1fr)}
- #gutIn div{grid-template-columns:16px 26px 18px;padding-left:2px}
+ .ed{grid-template-columns:70px minmax(0,1fr)}
+ #gutIn div{grid-template-columns:16px 26px 18px;padding-left:2px;padding-right:8px}
  textarea{font-size:17px;padding:16px 12px}
+ .foot{display:none}
  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
  .tabs button{flex:1;flex-direction:column;gap:2px;border:0;background:transparent;font-size:12px;min-height:54px;color:var(--soft)}
  .tabs button[aria-current=page]{color:var(--acc);font-weight:600}
@@ -185,13 +193,13 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  <p id="mode" class="meta"></p>
 </aside>
 <section id="edCard" class="card" aria-labelledby="h-ed">
- <div class="head"><h2 id="h-ed">Lyrics</h2><div style="display:flex;gap:6px"><button id="rsel" class="sm" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
+ <div class="head"><h2 id="h-ed">Lyrics <span id="counts" class="meta"><b id="cLines">0</b> lines · <b id="cWords">0</b> words</span></h2><div style="display:flex;gap:6px"><button id="rsel" class="sm" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
  <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button><button id="retry" class="pri" type="button" hidden>Retry</button></div></div>
  <div class="ed" id="ed" hidden>
   <div id="gut" aria-hidden="true"><div id="gutIn"></div></div>
   <textarea id="lyrics" wrap="off" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
  </div>
- <div class="foot"><span><b id="cLines">0</b> lines</span><span><b id="cWords">0</b> words</span><span>Letters mark rhyme groups · numbers are syllables</span></div>
+ <div class="foot">Letters mark rhyme groups · numbers are syllables</div>
 </section>
 <section id="rh" class="card" aria-labelledby="h-rh">
  <div class="head"><h2 id="h-rh">Rhymes</h2><button id="last" class="sm" type="button">Rhyme last line</button></div>
