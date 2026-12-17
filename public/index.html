@@ -72,10 +72,11 @@ button[aria-pressed=true].tog{background:var(--ink);color:var(--panel);border-co
 .ed{display:grid;grid-template-columns:86px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .ed[hidden],#edEmpty[hidden]{display:none}
 #gut{border-right:1px solid var(--line);padding:16px 0 0;font:500 13px/32px Inter,sans-serif;color:var(--soft);overflow:hidden}
-#gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:center;padding-left:6px;padding-right:12px}
-#gutIn b{font-weight:600;text-align:center;border-radius:5px;font-size:12px;line-height:20px;height:20px;color:#fff}
+#gutIn div{height:32px;display:grid;grid-template-columns:22px 26px 20px;align-items:start;padding-left:6px;padding-right:12px}
+#gutIn b{font-weight:600;text-align:center;border-radius:5px;font-size:12px;line-height:20px;height:20px;margin-top:6px;color:#fff}
 #gutIn .n{text-align:right;padding-right:6px;opacity:.6}
-textarea{border:0;resize:none;background:transparent;color:var(--ink);font:400 18px/32px Inter,sans-serif;padding:16px 18px;outline:none;white-space:pre;overflow:auto;height:100%}
+textarea{border:0;resize:none;background:transparent;color:var(--ink);font:400 18px/32px Inter,sans-serif;padding:16px 18px;outline:none;white-space:pre-wrap;overflow-wrap:break-word;overflow-x:hidden;overflow-y:auto;height:100%}
+#mirror{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;line-height:32px}
 html.studio textarea{font-size:19px;letter-spacing:.005em}
 html.studio #edCard{box-shadow:0 30px 90px -50px rgba(255,79,58,.55)}
 textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
@@ -88,9 +89,13 @@ textarea::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
 #gutIn .gl{cursor:pointer;border-radius:6px 0 0 6px}
 #gutIn .gl:hover,#gutIn .gl.on{background:var(--sel)}
 /* Tap words mode */
-#words{font:400 18px/32px Inter,sans-serif;padding:16px 18px;padding-bottom:calc(16px + var(--sheetH,0px));white-space:pre;overflow:auto;height:100%;color:var(--ink)}
+#words{font:400 18px/32px Inter,sans-serif;padding:16px 18px;padding-bottom:calc(16px + var(--sheetH,0px));white-space:pre-wrap;overflow-wrap:break-word;overflow-x:hidden;overflow-y:auto;height:100%;color:var(--ink)}
 #words[hidden]{display:none}
-#words .wl{height:32px}
+#words .wl{min-height:32px}
+#words .wh,#gutIn .sec .tag{font:700 11px/32px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+#gutIn .sec .tag{grid-column:2/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px;line-height:32px}
+#gutIn .sec{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+#secs{height:30px;min-height:30px;font-size:13px;padding:0 30px 0 10px;background-position:right 10px center;max-width:120px}
 #words .wd{all:unset;cursor:pointer;border-radius:5px;padding:2px 1px;margin:-2px -1px;text-decoration:underline dotted color-mix(in srgb,var(--soft) 70%,transparent);text-underline-offset:5px}
 #words .wd:hover{background:var(--hover)}
 #words .wd:focus-visible{outline:2px solid var(--focus)}
@@ -100,7 +105,8 @@ html.studio #words{font-size:19px}
 /* slide-up rhyme panel */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;max-height:56vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));width:min(680px,100%);margin:0 auto}
 #sheet[hidden]{display:none}
-#grab{display:grid;place-items:center;height:22px;cursor:grab;touch-action:none;flex:none}
+#grab{display:grid;place-items:center;height:26px;cursor:grab;touch-action:none;flex:none}
+.shHead{touch-action:none;cursor:grab}
 #grab span{width:40px;height:5px;border-radius:3px;background:var(--line)}
 .shHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
 .shHead h2{font:600 17px Inter Tight,Inter,sans-serif;margin:0}
@@ -123,6 +129,14 @@ html.studio #words{font-size:19px}
 #rbC button small{font-size:11px;color:var(--soft);margin-left:4px;font-weight:600}
 #rbC .none{color:var(--soft);font-size:13px;padding:0 6px;white-space:nowrap}
 body.typing .tabs{display:none}
+.po{display:none}
+#edCard .head button{white-space:nowrap}
+/* phones held sideways: icon-only top bar so the editor gets the height */
+@media(max-height:500px) and (min-width:760px){
+ .brand span,.bar .hs{display:none}
+ .po{display:inline-flex}
+ .app{min-height:0}
+}
 #counts{font-weight:500;white-space:nowrap}
 #counts b{color:var(--ink);font-weight:600}
 @media(max-height:600px){.foot{display:none}}
@@ -133,6 +147,19 @@ body.typing .tabs{display:none}
 .seg button{min-height:32px;padding:0 10px;font-size:13px;border-radius:999px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 #res{padding:6px 14px 16px;overflow:auto;flex:1}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0}
+.opts #topic{flex:1 1 160px;min-height:36px;font-size:14px}
+.kind{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;background:var(--bg)}
+.kind button{border:0;background:transparent;min-height:30px;padding:0 10px;font-size:13px;border-radius:7px;color:var(--soft)}
+.kind button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sylf{display:flex;align-items:center;gap:4px;padding:8px 14px 0;font-size:12px;color:var(--soft)}
+.sylf span{margin-right:4px}
+.sylf button{min-height:28px;min-width:34px;padding:0 8px;font-size:13px;border-radius:999px}
+.sylf button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.shOpts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;flex:none}
+.shOpts .sylf{padding:0}
+#gutIn .off{color:var(--acc);font-weight:700}
+.g em{font-style:normal;color:var(--acc)}
 #target{font:600 20px Inter Tight,Inter,sans-serif;margin:10px 0 2px}
 #status{font-size:13px;color:var(--soft);min-height:1.4em;margin:0}
 #status a{color:inherit}
@@ -158,11 +185,34 @@ kbd{font:12px Inter,sans-serif;border:1px solid var(--line);border-radius:4px;pa
 .sk{height:34px;border-radius:8px;background:var(--hover);display:inline-block}
 @media(prefers-reduced-motion:no-preference){.sk{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.4}}#lib{transition:transform .2s}}
 /* overlays */
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;z-index:40}
+#toast{position:fixed;left:50%;bottom:max(84px,calc(var(--sheetH,0px) + 12px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;z-index:40}
 #toast.on{opacity:1}
 #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
 #modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);z-index:30;padding:16px}
 #modal[hidden]{display:none}
+#histP{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);z-index:30;padding:16px}
+#histP[hidden]{display:none}
+.hp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;width:min(580px,100%);max-height:86vh;display:flex;flex-direction:column;gap:10px}
+.hpHead{display:flex;align-items:center;justify-content:space-between}
+.hpHead h3{margin:0;font:700 18px Inter Tight,Inter,sans-serif}
+.hp>p{margin:0;font-size:13px}
+#hSave{display:flex;gap:8px}
+#hSave input{flex:1;min-width:0}
+#hList{list-style:none;margin:0;padding:0;overflow:auto;min-height:0;border-top:1px solid var(--line)}
+#hList>li{border-bottom:1px solid var(--line)}
+.hItem{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 6px;cursor:pointer;border-radius:8px}
+.hItem:hover{background:var(--hover)}
+.hItem:focus-visible{outline:2px solid var(--focus)}
+.hItem b{font-weight:600}
+.hItem b small{font-weight:600;font-size:11px;color:var(--acc);margin-left:6px;text-transform:uppercase;letter-spacing:.06em}
+.hItem span{font-size:13px;color:var(--soft)}
+.hPrev{padding:0 6px 12px}
+.hPrev[hidden]{display:none}
+.hPrev pre{margin:0 0 10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font:14px/1.6 Inter,sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto}
+.hPrev pre mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;border-radius:3px}
+.hPrev .row{display:flex;gap:8px;justify-content:flex-end}
+.hEmpty{padding:20px 6px;color:var(--soft);text-align:center}
+@media(max-width:759px){#histP{place-items:end stretch;padding:0}.hp{width:100%;max-height:88vh;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
 #modal>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:380px;width:100%}
 #modal h3{margin:0 0 6px;font:700 18px Inter Tight,Inter,sans-serif}
 #modal p{margin:0 0 16px;color:var(--soft)}
@@ -192,8 +242,11 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
 }
 /* phone: one pane at a time with bottom tabs */
 @media(max-width:759px){
- .bar{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}
+ .bar{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px));column-gap:6px}
+ #studio,#histBtn{padding:0 11px}
  .brand span,.hs{display:none}
+ .po{display:inline-flex}
+ #edCard .head button.sm,#secs{min-height:36px;height:36px}
  #title{order:5;flex:1 1 auto;width:auto;min-width:62%}
  #save{order:6}
  .app{grid-template-columns:minmax(0,1fr);padding:10px 10px calc(76px + env(safe-area-inset-bottom,0px));min-height:0}
@@ -222,7 +275,8 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  <select id="style" aria-label="Song style"><option>Pop</option><option>Country</option><option>Hip-hop</option><option>R&amp;B</option><option>Ballad</option><option>Rock</option><option>Folk</option></select>
  <span id="save" role="status"></span>
  <span class="grow"></span>
- <button id="studio" class="tog" type="button" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Studio</button>
+ <button id="studio" class="tog" type="button" aria-pressed="false" aria-label="Studio mode" title="Studio mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="hs">Studio</span></button>
+ <button id="histBtn" type="button" aria-label="Version history" title="Version history"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span class="hs">History</span></button>
  <button id="undo" class="hs" type="button">Undo</button>
  <button id="copy" type="button">Copy</button>
 </header>
@@ -234,19 +288,25 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
  <p id="mode" class="meta"></p>
 </aside>
 <section id="edCard" class="card" aria-labelledby="h-ed">
- <div class="head"><h2 id="h-ed">Lyrics <span id="counts" class="meta"><b id="cLines">0</b> lines · <b id="cWords">0</b> words</span></h2><div style="display:flex;gap:6px"><button id="tapw" class="sm tog" type="button" aria-pressed="false" title="Turn words into buttons: tap one for rhymes">Tap words</button><button id="rsel" class="sm hs" type="button">Rhyme selection</button><button id="del" class="sm" type="button">Delete</button></div></div>
+ <div class="head"><h2 id="h-ed">Lyrics <span id="counts" class="meta"><b id="cLines">0</b> <span id="cLw">lines</span> · <b id="cWords">0</b> <span id="cWw">words</span></span></h2><div style="display:flex;gap:6px"><select id="secs" class="sm" aria-label="Song sections"><option value="">Sections</option></select><button id="tapw" class="sm tog" type="button" aria-pressed="false" title="Turn words into buttons: tap one for rhymes">Tap words</button><button id="rsel" class="sm hs" type="button">Rhyme selection</button><button id="undo2" class="sm po" type="button" aria-label="Undo" title="Undo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="del" class="sm" type="button">Delete</button></div></div>
  <div id="edEmpty"><h3>Start a song</h3><p id="emptyMsg">Loading your songs…</p><div class="row"><button class="pri" id="new2" type="button">New song</button><button id="sample" type="button">Try a sample verse</button><button id="retry" class="pri" type="button" hidden>Retry</button></div></div>
  <div class="ed" id="ed" hidden>
   <div id="gut" aria-hidden="true"><div id="gutIn"></div></div>
-  <textarea id="lyrics" wrap="off" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
+  <textarea id="lyrics" wrap="soft" spellcheck="false" aria-label="Lyrics" placeholder="Write your first line…"></textarea>
   <div id="words" hidden aria-label="Lyrics: tap a word for rhymes"></div>
+  <div id="mirror" aria-hidden="true"></div>
  </div>
- <div class="foot">Letters mark rhyme groups · numbers are syllables</div>
+ <div class="foot">Letters mark rhyme groups · numbers are syllables · <span style="color:var(--acc);font-weight:700">coral</span> means 2+ off from its rhyming line</div>
 </section>
 <section id="rh" class="card" aria-labelledby="h-rh">
  <div class="head"><h2 id="h-rh">Rhymes</h2><button id="last" class="sm" type="button">Rhyme last line</button></div>
  <form id="f"><input id="q" placeholder="Word or phrase" aria-label="Word or phrase to rhyme" autocomplete="off"><button class="pri" id="go" type="submit">Find</button></form>
+ <div class="opts">
+  <div class="kind" role="group" aria-label="What to find"><button type="button" data-k="rhy" aria-pressed="true">Rhymes</button><button type="button" data-k="ml" aria-pressed="false">Similar meaning</button></div>
+  <input id="topic" placeholder="Song topic, e.g. leaving home" aria-label="Song topic (optional): words about it come first" autocomplete="off" maxlength="60">
+ </div>
  <div class="seg" id="seg" role="group" aria-label="Filter results"></div>
+ <div class="sylf" role="group" aria-label="Filter by syllables"><span>Syllables</span><button type="button" data-n="0" aria-pressed="true">Any</button><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3+</button></div>
  <div id="res" aria-live="polite"><div id="target"></div><p id="status"></p><div id="out"></div></div>
 </section>
 </div>
@@ -268,9 +328,17 @@ button.danger{background:#d92d20;border-color:#d92d20;color:#fff}
   <button class="pri" id="sbtn" type="submit">Sign in</button>
  </form>
 </div>
+<div id="histP" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="hp">
+ <div class="hpHead"><h3 id="hTitle">Versions</h3><button id="hX" class="icon" type="button" aria-label="Close versions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <p class="meta">A version is kept automatically when you come back to a song after a 10-minute break. The last 25 are kept, and they sync with the song.</p>
+ <form id="hSave"><input id="hName" placeholder="Name this version, e.g. Before the rewrite" aria-label="Version name" maxlength="60" autocomplete="off"><button class="pri" type="submit">Save version</button></form>
+ <ol id="hList"></ol>
+</div></div>
 <section id="sheet" hidden aria-labelledby="shTitle">
  <div id="grab" aria-hidden="true"><span></span></div>
  <div class="shHead"><h2 id="shTitle">Rhymes for <b id="shWord"></b> <span id="shLine" class="meta"></span></h2><button id="shX" class="icon" type="button" aria-label="Close rhymes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="shOpts"><div class="kind" role="group" aria-label="What to find"><button type="button" data-k="rhy" aria-pressed="true">Rhymes</button><button type="button" data-k="ml" aria-pressed="false">Similar meaning</button></div>
+  <div class="sylf" role="group" aria-label="Filter by syllables"><button type="button" data-n="0" aria-pressed="true">Any</button><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3+</button></div></div>
  <div class="shMode" role="group" aria-label="What a tap does"><button type="button" id="mRep" aria-pressed="true">Replace word</button><button type="button" id="mAdd" aria-pressed="false">Add to end of line</button></div>
  <p id="shStatus" class="meta"></p>
  <div id="shOut"></div>
@@ -286,7 +354,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const COLORS=['#ff4f3a','#2f6fed','#16a34a','#d97706','#9333ea','#0891b2','#db2777','#65a30d'];
 const STAR='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const SAMPLE='Drove out past the county line tonight\nHeadlights cutting through the rain\nEvery song on the radio feels right\nBut none of them can say your name\n\nYou left a candle burning in the hall';
-const EMPTY='<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Pick a word in your lyrics, or type one above.<br><kbd>Ctrl</kbd> + <kbd>Enter</kbd> rhymes your last line.</div>';
+const EMPTY='<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Pick a word in your lyrics, or type one above.<span class="hs"><br><kbd>Ctrl</kbd> + <kbd>Enter</kbd> rhymes your last line.</span></div>';
 const CFG=window.RB_CONFIG||{};
 const IN_CLAUDE=!!window.claude?.use;
 
@@ -303,22 +371,41 @@ const norm=w=>w.toLowerCase().replace(/[^a-z]/g,'')
  .replace(/all$/,'aul').replace(/awl$/,'aul').replace(/ought$/,'ot').replace(/ear$/,'eer').replace(/ere$/,'eer')
  .replace(/y$/,'ee').replace(/ie$/,'i').replace(/eart$/,'art').replace(/one$/,'oan').replace(/own$/,'oan');
 const key=w=>{const n=norm(w);const m=n.match(/[aeiou]+[^aeiou]+e$|[aeiou]+[^aeiou]*$/);return m?m[0]:n};
-const lastWord=l=>(String(l).trim().match(/[A-Za-z']+(?=[^A-Za-z']*$)/)||[''])[0];
+// a line like [Chorus] or [Verse 2] is a section heading: it is not sung, so it never rhymes or counts
+const isHead=l=>/^\s*\[[^\]\n]{1,40}\]\s*$/.test(l);
+const headName=l=>String(l).trim().slice(1,-1).trim();
+const lastWord=l=>isHead(l)?'':(String(l).trim().match(/[A-Za-z']+(?=[^A-Za-z']*$)/)||[''])[0];
 const syl=w=>{w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return 0;if(w.length<=3)return 1;
  w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1};
-const lineSyl=l=>(String(l).match(/[A-Za-z']+/g)||[]).reduce((a,w)=>a+syl(w),0);
-const WORDS='night light tight fight bright right sight white bite kite write flight might sky high fly lie cry why goodbye try die eye by rain pain chain again plain lane train vain name shame flame same game frame came blame claim fire desire higher wire tire liar choir hall fall call all wall small crawl ball heart start apart part dark spark art love above glove dove time line mine shine sign fine wine divine design free me see be sea tree key away stay day way say play gray okay pray stray alone stone home phone known bone grown own tonight alright gone on song long strong wrong along belong door more floor shore before war road cold gold told old hold soul roll whole control slow go know show glow snow below though dream seem team stream gleam beam ride side pride inside wide tide hide cried denied burn turn learn return yearn town down crown around ground sound found drown lost cost frost crossed tears years fears clear near here dear disappear'.split(' ');
+const lineSyl=l=>isHead(l)?0:(String(l).match(/[A-Za-z']+/g)||[]).reduce((a,w)=>a+syl(w),0);
+const WORDS='night light tight fight bright right sight white bite kite write flight might sky high fly lie cry why goodbye try die eye by rain pain chain again plain lane train vain name shame flame same game frame came blame claim fire desire higher wire tire liar choir hall fall call all wall small crawl ball heart start apart part dark spark art love above glove dove time line mine shine sign fine wine divine design free me see be sea tree key away stay day way say play gray okay pray stray alone stone home phone known bone grown own tonight alright gone on song long strong wrong along belong door more floor shore before war road cold gold told old hold soul roll whole control slow go know show glow snow below though dream seem team stream gleam beam ride side pride inside wide tide hide cried denied burn turn learn return yearn town down crown around ground sound found drown lost cost frost crossed tears years fears clear near here dear disappear true blue you new through do too who knew grew view few two shoe mind find kind behind blind signed feel real heal steal deal wheel reveal place face space grace race chase embrace eyes skies lies rise cries surprise goodbyes wise hands stands understand land planned sand hand end friend send bend pretend mend again heaven seven bed said head instead red dead fed ahead gone dawn drawn upon breath death left blessed rest best chest west test pressed fast last past cast passed blast wait late fate gate great straight weight wild child smile while mile style aside cold sold'.split(' ');
+// why a result list is empty: a filter, no connection, or simply nothing found
+const noneMsg=(r,src,filters)=>{const any=['topic','similar','perfect','near','multi','lines'].some(k=>Array.isArray(r?.[k])&&r[k].length);
+ if(any)return sylF?'Nothing with that many syllables. Try another count.':filters?'Nothing in this group. Try another filter.':'Nothing here.';
+ if(String(src).startsWith('Offline'))return kind==='ml'?'Similar meanings need an internet connection.':'No rhymes for this word in the offline list. Connect to the internet for the full list.';
+ return kind==='ml'?'No similar words found.':'No rhymes found for this word.'};
 const localRhymes=w=>{const k=key(w),lw=w.toLowerCase();return[...new Set(WORDS.filter(x=>x!==lw&&key(x)===k))]};
 
 // app state
 let store=null,loaded=false,cur=null,pend=null,timer=null,restoreDraft=null;
 const songs=new Map(),favs=new Map(),local=new Set();
-let hist=[],filter='All',last=null,claude=null,ctrl=null;
+let hist=[],filter='All',last=null,claude=null,ctrl=null,kind='rhy',sylF=0;
 const cs=()=>cur?songs.get(cur):null;
 const pickLatest=()=>[...songs.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]?.id||null;
 const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const phone=()=>matchMedia('(max-width:759px)').matches;
-const songData=s=>({title:s.title||'',style:s.style||'Pop',lyrics:s.lyrics||'',updated:s.updated||Date.now()});
+// Version history: up to 25 earlier versions travel inside each song, so they sync with it
+const MAXV=25,AUTO_GAP=10*60e3;
+const cleanVersions=a=>(Array.isArray(a)?a:[]).filter(v=>v&&typeof v.lyrics==='string'&&v.at).slice(0,MAXV).map(v=>({at:+v.at,lyrics:v.lyrics,title:String(v.title||''),name:String(v.name||'').slice(0,60)}));
+const addVersion=(s,v)=>{const list=cleanVersions(s.versions);if(list[0]&&list[0].lyrics===v.lyrics&&!v.name)return false;
+ list.unshift(v);
+ // over the limit: drop the oldest automatic version first, then the oldest named one
+ while(list.length>MAXV){let k=-1;for(let j=list.length-1;j>=0;j--)if(!list[j].name){k=j;break}list.splice(k<0?list.length-1:k,1)}
+ s.versions=list;return true};
+// before the first edit after a 10-minute gap, keep the song as it was
+const autoVersion=s=>{const old=String(s.lyrics||'');if(!old.trim())return;const v0=cleanVersions(s.versions)[0];
+ if(v0&&Date.now()-v0.at<AUTO_GAP)return;if(!v0||v0.lyrics!==old)addVersion(s,{at:s.updated||Date.now(),lyrics:old,title:s.title||'',name:''})};
+const songData=s=>({title:s.title||'',style:s.style||'Pop',lyrics:s.lyrics||'',topic:s.topic||'',versions:cleanVersions(s.versions),updated:s.updated||Date.now()});
 
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const setSave=t=>{$('save').textContent=t};
@@ -333,37 +420,93 @@ const pane=p=>{if(p!=='write'&&phone())closeSheet();document.body.dataset.pane=p
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pane(b.dataset.p)});
 $('libBtn').onclick=()=>pane(document.body.dataset.pane==='songs'?'write':'songs');
 $('scrim').onclick=()=>pane('write');
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('sheet').hidden)closeSheet();else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('histP').hidden)closeHist();else if(!$('sheet').hidden)closeSheet();else if(document.body.dataset.pane==='songs'&&!phone())pane('write')}});
 
 // gutter: line numbers, rhyme groups, syllables
 let wordsOn=false,ctx=null;
 const scroller=()=>wordsOn?$('words'):ta;
 const sync=()=>{$('gutIn').style.transform=`translateY(${-scroller().scrollTop}px)`};
-const draw=()=>{const L=ta.value.split('\n');const keys=L.map(l=>{const w=lastWord(l);return w?key(w):null});
+// long lines wrap, so each line's height is measured and the gutter rows follow it
+let rowH=[];
+const measure=L=>{
+ if(wordsOn){rowH=[...$('words').children].map(d=>d.offsetHeight||32);return}
+ const c=getComputedStyle(ta),m=$('mirror'),w=ta.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);
+ if(!(w>0)){rowH=L.map(()=>32);return}
+ m.style.font=c.font;m.style.letterSpacing=c.letterSpacing;m.style.width=w+'px';
+ m.innerHTML=L.map(l=>`<div>${esc(l)||'&#8203;'}</div>`).join('');rowH=[...m.children].map(d=>d.offsetHeight||32)};
+const rowTop=i=>{let y=16;for(let j=0;j<i&&j<rowH.length;j++)y+=rowH[j];return y};
+const draw=()=>{const L=ta.value.split('\n');if(wordsOn)renderWords();measure(L);const H=i=>` style="height:${rowH[i]||32}px"`;const keys=L.map(l=>{const w=lastWord(l);return w?key(w):null});
  const cnt={};keys.forEach(k=>k&&(cnt[k]=(cnt[k]||0)+1));const map={};let next=0;
- $('gutIn').innerHTML=L.map((l,i)=>{const k=keys[i];let b='<span></span>';
+ // lines that rhyme together should be about as long: flag a count 2 or more off from its rhyming partner
+ const sy=L.map(l=>l.trim()?lineSyl(l):0);
+ const partner=i=>{const k=keys[i];if(!k||cnt[k]<2)return -1;for(let j=i-1;j>=0;j--)if(keys[j]===k)return j;for(let j=i+1;j<L.length;j++)if(keys[j]===k)return j;return -1};
+ $('gutIn').innerHTML=L.map((l,i)=>{if(isHead(l))return`<div data-i="${i}" class="sec"${H(i)}><span class="n">${i+1}</span><span class="tag">${esc(headName(l))}</span></div>`;
+  const k=keys[i];let b='<span></span>';
   if(k&&cnt[k]>1){if(!(k in map))map[k]=next++;const n=map[k];b=`<b style="background:${COLORS[n%COLORS.length]}">${String.fromCharCode(65+n%26)}</b>`}
-  const s=l.trim()?lineSyl(l):'';const on=ctx&&ctx.i===i?' on':'';
-  return`<div data-i="${i}"${/[A-Za-z]/.test(l)?` class="gl${on}" title="Rhymes for line ${i+1}"`:''}><span class="n">${i+1}</span>${b}<span style="text-align:right">${s}</span></div>`}).join('');
- $('cLines').textContent=L.filter(l=>l.trim()).length;$('cWords').textContent=(ta.value.match(/[A-Za-z']+/g)||[]).length;
- if(wordsOn)renderWords();sync()};
+  const s=l.trim()?sy[i]:'';const on=ctx&&ctx.i===i?' on':'';
+  const pj=partner(i),d=pj<0?0:sy[i]-sy[pj];
+  const ad=Math.abs(d),sc=ad>=2?` class="off" title="${ad} syllables ${d>0?'more':'fewer'} than line ${pj+1}, which it rhymes with"`:'';
+  return`<div data-i="${i}"${/[A-Za-z]/.test(l)?` class="gl${on}" title="Rhymes for line ${i+1}"`:''}${H(i)}><span class="n">${i+1}</span>${b}<span style="text-align:right"${sc}>${s}</span></div>`}).join('');
+ const sung=L.filter(l=>l.trim()&&!isHead(l));
+ const nw=(sung.join('\n').match(/[A-Za-z']+/g)||[]).length;
+ $('cLines').textContent=sung.length;$('cLw').textContent=sung.length===1?'line':'lines';$('cWords').textContent=nw;$('cWw').textContent=nw===1?'word':'words';
+ drawSecs(L);sync()};
 ta.addEventListener('scroll',sync);
+// re-measure when the editor changes width (rotating the phone, opening a pane) and once the font has loaded
+let drawRaf=0;const redraw=()=>{cancelAnimationFrame(drawRaf);drawRaf=requestAnimationFrame(draw)};
+if(window.ResizeObserver){let lastW=0;new ResizeObserver(()=>{const w=scroller().clientWidth;if(w&&w!==lastW){lastW=w;redraw()}}).observe($('ed'))}
+document.fonts?.ready.then(redraw);
 $('words').addEventListener('scroll',sync);
 
 // Tap words mode: every word becomes a button, with no keyboard in the way
 const renderWords=()=>{let off=0;
- $('words').innerHTML=ta.value.split('\n').map((l,i)=>{let html='',last=0;
+ $('words').innerHTML=ta.value.split('\n').map((l,i)=>{if(isHead(l)){off+=l.length+1;return`<div class="wl wh">${esc(headName(l))}</div>`}
+  let html='',last=0;
   l.replace(/[A-Za-z']+/g,(m,at)=>{const a=off+at;html+=esc(l.slice(last,at))+`<button type="button" class="wd${ctx&&ctx.a===a?' on':''}" data-a="${a}" data-b="${a+m.length}" data-i="${i}">${esc(m)}</button>`;last=at+m.length;return m});
   html+=esc(l.slice(last));off+=l.length+1;return`<div class="wl">${html||' '}</div>`}).join('')};
 const setWords=on=>{if(on===wordsOn)return;const top=scroller().scrollTop;wordsOn=on;$('tapw').setAttribute('aria-pressed',String(on));
- ta.hidden=on;$('words').hidden=!on;if(on){flush();renderWords();ta.blur()}else closeSheet();scroller().scrollTop=top;sync()};
+ ta.hidden=on;$('words').hidden=!on;if(on){flush();ta.blur()}else closeSheet();draw();scroller().scrollTop=top;sync()};
 $('tapw').onclick=()=>setWords(!wordsOn);
 $('words').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;
  openSheet({a:+b.dataset.a,b:+b.dataset.b,i:+b.dataset.i,word:b.textContent},'rep')});
 
 // tapping a line number rhymes that line's last word
-const lineCtx=i=>{const L=ta.value.split('\n');if(!L[i])return null;let off=0;for(let j=0;j<i;j++)off+=L[j].length+1;
+const lineCtx=i=>{const L=ta.value.split('\n');if(!L[i]||isHead(L[i]))return null;let off=0;for(let j=0;j<i;j++)off+=L[j].length+1;
  const m=L[i].match(/([A-Za-z']+)[^A-Za-z']*$/);if(!m)return null;const a=off+m.index;return{a,b:a+m[1].length,i,word:m[1]}};
+// Sections menu: jump to a section, add a heading at the cursor, repeat the chorus at the end
+const SEC_KINDS=['Intro','Verse','Pre-chorus','Chorus','Bridge','Outro'];
+let secSig=null,caretSeen=false;
+ta.addEventListener('focus',()=>{caretSeen=true});
+const chorusAt=L=>L.findIndex(l=>isHead(l)&&/^chorus\b/i.test(headName(l)));
+const drawSecs=L=>{const heads=L.map((l,i)=>isHead(l)?[i,headName(l)]:null).filter(Boolean);const ch=chorusAt(L)>=0;
+ const sig=JSON.stringify([heads,ch]);if(sig===secSig)return;secSig=sig;
+ $('secs').innerHTML='<option value="">Sections</option>'
+  +(heads.length?`<optgroup label="Jump to">${heads.map(([i,n])=>`<option value="j${i}">${esc(n)} · line ${i+1}</option>`).join('')}</optgroup>`:'')
+  +`<optgroup label="Add at cursor">${SEC_KINDS.map(k=>`<option value="a${k}">${k}</option>`).join('')}</optgroup>`
+  +(ch?'<optgroup label="Chorus"><option value="r">Repeat chorus at the end</option></optgroup>':'')};
+const jumpTo=i=>{const sc=scroller();sc.scrollTop=Math.max(0,rowTop(i)-20);sync();
+ if(!wordsOn&&!phone()){let off=0;const L=ta.value.split('\n');for(let j=0;j<=i&&j<L.length;j++)off+=L[j].length+1;ta.focus({preventScroll:true});ta.setSelectionRange(Math.min(off,ta.value.length),Math.min(off+(L[i+1]||'').length,ta.value.length))}};
+const addSection=k=>{if(!cs())return;const v=ta.value,L=v.split('\n');
+ let name=k;const same=L.filter(l=>isHead(l)&&headName(l).toLowerCase().startsWith(k.toLowerCase())).length;
+ if(same&&(k==='Verse'||k==='Bridge'))name=`${k} ${same+1}`;
+ // at the cursor if you've been typing, otherwise at the end of the song
+ const pos=!wordsOn&&caretSeen?Math.min(ta.selectionEnd,v.length):v.length;
+ let ls=v.lastIndexOf('\n',pos-1)+1,le=v.indexOf('\n',pos);if(le<0)le=v.length;
+ const h=`[${name}]`;let a,b,text;
+ if(!v.trim()){a=0;b=v.length;text=h+'\n'}
+ else if(!v.slice(ls,le).trim()){a=ls;b=le;text=h+'\n'}   // on an empty line: the heading goes there
+ else{a=le;b=le;text='\n\n'+h+'\n'}                       // on a line with words: a new section after it
+ const caret=a+text.length;
+ edit(a,b,text);draw();toast(`Added ${name}`);
+ if(!wordsOn){ta.focus({preventScroll:true});ta.setSelectionRange(caret,caret)}
+ showLine(ta.value.slice(0,caret).split('\n').length-1)};
+const repeatChorus=()=>{const L=ta.value.split('\n'),c=chorusAt(L);if(c<0)return;
+ let e=c+1;while(e<L.length&&!isHead(L[e]))e++;const body=L.slice(c,e);while(body.length>1&&!body[body.length-1].trim())body.pop();
+ if(body.length<2){toast('The chorus has no lines yet');return}
+ const v=ta.value,base=v.replace(/\s+$/,'');edit(base.length,v.length,'\n\n'+body.join('\n'));draw();
+ const end=ta.value.split('\n').length-1;showLine(end);toast('Chorus repeated at the end')};
+$('secs').addEventListener('change',()=>{const v=$('secs').value;$('secs').value='';if(!v)return;
+ if(v[0]==='j')jumpTo(+v.slice(1));else if(v[0]==='a')addSection(v.slice(1));else if(v==='r')repeatChorus()});
 $('gut').addEventListener('click',e=>{const r=e.target.closest('.gl');if(!r)return;const c=lineCtx(+r.dataset.i);if(!c)return;
  if(phone())ta.blur();openSheet(c,'rep')});
 
@@ -381,20 +524,20 @@ $('find').addEventListener('input',renderList);
 const showEditor=()=>{const s=cs();$('ed').hidden=!s;$('edEmpty').hidden=!!s;
  $('emptyMsg').textContent=loaded?(songs.size?'Pick a song from your list, or start a new one.':'Your songs live here. Start one from scratch or from a sample verse.'):'Loading your songs…';
  for(const id of['new','new2','sample'])$(id).disabled=!loaded;
- if(s){if(ta.value!==s.lyrics)ta.value=s.lyrics||'';$('title').value=s.title||'';$('style').value=s.style||'Pop'}else{ta.value='';$('title').value=''}
- for(const id of['title','style','rsel','del','undo','tapw'])$(id).disabled=!s;draw()};
+ if(s){if(ta.value!==s.lyrics)ta.value=s.lyrics||'';$('title').value=s.title||'';$('style').value=s.style||'Pop';if(document.activeElement!==$('topic'))$('topic').value=s.topic||''}else{ta.value='';$('title').value='';$('topic').value=''}
+ for(const id of['title','style','rsel','del','undo','tapw','topic','secs','histBtn','undo2'])$(id).disabled=!s;draw()};
 const open=id=>{flush();closeSheet();cur=id;hist=[];ta.scrollTop=0;showEditor();renderList()};
 
 // saving: edits wait 0.7 s, then the whole song is written
 const flush=()=>{clearTimeout(timer);if(!pend||!store)return;const s=songs.get(pend);pend=null;if(!s)return;setSave('Saving…');
  Promise.resolve(store.saveSong(s)).then(r=>{if(!pend)setSave(r==='queued'?'Offline · will sync':'Saved')},()=>{if(!pend)pend=s.id;setSave('Not saved');toast("Couldn't save. It will retry on your next edit.")})};
-const change=patch=>{const s=cs();if(!s)return;Object.assign(s,patch,{updated:Date.now()});pend=s.id;setSave('Editing…');clearTimeout(timer);timer=setTimeout(flush,700);renderList()};
+const change=patch=>{const s=cs();if(!s)return;if('lyrics' in patch&&patch.lyrics!==s.lyrics)autoVersion(s);Object.assign(s,patch,{updated:Date.now()});pend=s.id;setSave('Editing…');clearTimeout(timer);timer=setTimeout(flush,700);renderList()};
 ta.addEventListener('input',()=>{change({lyrics:ta.value});draw()});
 $('title').addEventListener('input',()=>change({title:$('title').value}));
 $('style').addEventListener('change',()=>change({style:$('style').value}));
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 
-const create=(lyrics,title,style)=>{if(!store)return;const id=newId();const s={id,title:title||'Untitled song',style:style||'Pop',lyrics:lyrics||'',updated:Date.now()};
+const create=(lyrics,title,style)=>{if(!store)return;const id=newId();const s={id,title:title||'',style:style||'Pop',lyrics:lyrics||'',updated:Date.now()};
  songs.set(id,s);local.add(id);open(id);pend=id;flush();pane('write');if(!phone())ta.focus();if(!lyrics){$('title').select();$('title').focus()}};
 $('new').onclick=()=>create('');$('new2').onclick=()=>create('');
 $('sample').onclick=()=>create(SAMPLE,'County Line','Country');
@@ -409,7 +552,43 @@ $('mYes').onclick=()=>{const id=cur;$('modal').hidden=true;if(pend===id){pend=nu
 const insert=t=>{if(!cs())return;hist.push(ta.value);const s=ta.selectionStart,e=ta.selectionEnd;const pre=ta.value.slice(0,s);const sp=pre&&!/\s$/.test(pre)?' ':'';
  ta.value=pre+sp+t+ta.value.slice(e);ta.selectionStart=ta.selectionEnd=s+sp.length+t.length;change({lyrics:ta.value});draw();toast(`Added “${t}”`)};
 const addLine=t=>{if(!cs())return;hist.push(ta.value);ta.value=ta.value.replace(/\s*$/,'')+'\n'+t;change({lyrics:ta.value});draw();toast('Line added')};
-$('undo').onclick=()=>{if(hist.length){ta.value=hist.pop();change({lyrics:ta.value});draw();toast('Undone')}else toast('Nothing to undo')};
+$('undo').onclick=$('undo2').onclick=()=>{if(hist.length){ta.value=hist.pop();change({lyrics:ta.value});draw();toast('Undone')}else toast('Nothing to undo')};
+// History panel
+const when=t=>{const d=new Date(t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
+ const tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return d.toDateString()===n.toDateString()?`Today ${tm}`:d.toDateString()===y.toDateString()?`Yesterday ${tm}`:d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})})+' '+tm};
+// how a version differs from the lyrics now, counted in whole lines
+const lineDiff=(old,now)=>{const bag=new Map();for(const l of now.split('\n'))if(l.trim())bag.set(l,(bag.get(l)||0)+1);
+ let gone=0;for(const l of old.split('\n'))if(l.trim()){const c=bag.get(l)||0;if(c)bag.set(l,c-1);else gone++}
+ let added=0;for(const c of bag.values())added+=c;return{added,gone}};
+const drawHist=()=>{const s=cs();if(!s)return;const list=cleanVersions(s.versions),now=ta.value;
+ $('hTitle').textContent=`Versions of “${s.title||'Untitled song'}”`;
+ $('hList').innerHTML=list.length?list.map((v,i)=>{const n=v.lyrics.split('\n').filter(l=>l.trim()&&!isHead(l)).length;
+  const{added,gone}=lineDiff(v.lyrics,now);
+  const diff=v.lyrics===now?'same as now':!added&&!gone?'small changes since':[gone&&`${gone} line${gone>1?'s':''} changed or removed since`,added&&`${added} new line${added>1?'s':''} since`].filter(Boolean).join(', ');
+  const nowSet=new Set(now.split('\n'));
+  return`<li><button type="button" class="hItem" data-i="${i}" aria-expanded="false"><b>${esc(when(v.at))}${v.name?`<small>${esc(v.name)}</small>`:''}</b><span>${n} line${n===1?'':'s'} · ${diff}</span></button>
+   <div class="hPrev" hidden><pre>${v.lyrics.split('\n').map(l=>l.trim()&&!nowSet.has(l)?`<mark>${esc(l)}</mark>`:esc(l)).join('\n')||' '}</pre>
+   <div class="row"><button type="button" class="sm" data-del="${i}">Delete version</button><button type="button" class="pri" data-restore="${i}"${v.lyrics===now?' disabled':''}>Restore this version</button></div></div></li>`}).join('')
+  :'<li class="hEmpty">No versions yet. One is kept automatically when you come back to this song after a break, or save one now.</li>'};
+const openHist=()=>{if(!cs())return;flush();closeSheet();drawHist();$('histP').hidden=false;$('hName').value='';$('hX').focus()};
+const closeHist=()=>{$('histP').hidden=true;$('histBtn').focus()};
+$('histBtn').onclick=openHist;$('hX').onclick=closeHist;
+$('histP').addEventListener('click',e=>{if(e.target===$('histP'))return closeHist();const s=cs();if(!s)return;
+ const it=e.target.closest('.hItem');
+ if(it){const p=it.nextElementSibling,open=p.hidden;$('hList').querySelectorAll('.hPrev').forEach(x=>x.hidden=true);$('hList').querySelectorAll('.hItem').forEach(x=>x.setAttribute('aria-expanded','false'));
+  p.hidden=!open;it.setAttribute('aria-expanded',String(open));if(open)p.scrollIntoView({block:'nearest'});return}
+ const r=e.target.closest('[data-restore]');
+ if(r){const v=cleanVersions(s.versions)[+r.dataset.restore];if(!v)return;
+  addVersion(s,{at:Date.now(),lyrics:ta.value,title:s.title||'',name:'Before restoring'});
+  hist.push(ta.value);ta.value=v.lyrics;change({lyrics:ta.value,versions:s.versions});draw();
+  $('histP').hidden=true;toast(`Restored the version from ${when(v.at)}. Undo brings back the lyrics you had.`);return}
+ const d=e.target.closest('[data-del]');
+ if(d){const list=cleanVersions(s.versions);list.splice(+d.dataset.del,1);change({versions:list});drawHist();toast('Version deleted')}});
+$('hSave').addEventListener('submit',e=>{e.preventDefault();const s=cs();if(!s)return;
+ if(!ta.value.trim()){toast('Write some lyrics first');return}
+ addVersion(s,{at:Date.now(),lyrics:ta.value,title:s.title||'',name:$('hName').value.trim()||'Saved version'});
+ change({versions:s.versions});$('hName').value='';drawHist();toast('Version saved')});
 $('copy').onclick=async()=>{const s=cs();if(!s)return;try{await navigator.clipboard.writeText((s.title?s.title+'\n\n':'')+ta.value);toast('Lyrics copied')}catch{toast('Copy blocked here. Select the text and copy it instead.')}};
 
 // favourites
@@ -421,9 +600,10 @@ const toggleFav=(w,forW)=>{if(!store)return;const k=favKey(w);
 
 // results
 const FILTERS=[['All','All'],['Perfect','Perfect'],['Near','Near'],['Multi','Multi-syllable'],['Lines','Line ideas'],['Saved','Saved']];
-const drawSeg=()=>{$('seg').innerHTML=FILTERS.filter(([f])=>f!=='Lines'||claude).map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}">${l}${f==='Saved'&&favs.size?' · '+favs.size:''}</button>`).join('')};
+const drawSeg=()=>{$('seg').innerHTML=FILTERS.filter(([f])=>kind==='ml'?f==='All'||f==='Saved':f!=='Lines'||claude).map(([f,l])=>`<button type="button" data-f="${f}" aria-pressed="${f===filter}">${l}${f==='Saved'&&favs.size?' · '+favs.size:''}</button>`).join('')};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;refresh()});
 const sylW=w=>knownSyl.get(w)??String(w).split(/\s+/).reduce((a,x)=>a+syl(x),0);
+const sylOK=w=>{if(!sylF)return true;const n=sylW(w);return sylF===3?n>=3:n===sylF};
 const chip=(w,forW)=>{const on=favs.has(favKey(w));return`<span class="chip"><button type="button" class="w" data-w="${esc(w)}" title="Insert into lyrics">${esc(w)}<small>${sylW(w)}</small></button><button type="button" class="star" data-s="${esc(w)}" data-for="${esc(forW)}" aria-pressed="${on}" aria-label="${on?'Remove':'Save'} ${esc(w)}">${STAR}</button></span>`};
 const arr=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()):[];
 const renderSaved=()=>{tg.textContent='Saved words';
@@ -432,10 +612,11 @@ const renderSaved=()=>{tg.textContent='Saved words';
  out.innerHTML=favs.size?Object.entries(g).map(([k,ws])=>`<h3 class="g">For “${esc(k)}” <span>${ws.length}</span></h3><div class="chips">${ws.map(w=>chip(w,k)).join('')}</div>`).join(''):'<div class="empty">Star any rhyme to keep it here for later.</div>'};
 const refresh=()=>{drawSeg();if(filter==='Saved')return renderSaved();if(!last){tg.textContent='';st.textContent='';out.innerHTML=EMPTY;return}
  const[word,r,src]=last;tg.textContent=word;st.textContent=src;const show=f=>filter==='All'||filter===f;
- const block=(f,t,a)=>{a=arr(a);return show(f)&&a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
+const block=(f,t,a)=>{a=arr(a).filter(sylOK);return show(f)&&a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
  const ls=arr(r.lines);const lines=show('Lines')&&ls.length?`<h3 class="g">Line ideas <span>${ls.length}</span></h3><ul class="lines">${ls.map(x=>`<li><q>${esc(x)}</q><small>${lineSyl(x)} syl</small><button type="button" class="sm" data-l="${esc(x)}">Add</button></li>`).join('')}</ul>`:'';
- const html=block('Perfect','Perfect rhymes',r.perfect)+block('Near','Near rhymes',r.near)+block('Multi','Multi-syllable',r.multi)+lines;
- out.innerHTML=html||'<p class="empty">Nothing in this group. Try another filter or word.</p>'};
+ const tp=topicOf();
+ const html=block('All',`Rhymes about <em>${esc(tp)}</em>`,r.topic)+block('All','Similar meaning',r.similar)+block('Perfect','Perfect rhymes',r.perfect)+block('Near','Near rhymes',r.near)+block('Multi','Multi-syllable',r.multi)+lines;
+ out.innerHTML=html||'<p class="empty">'+noneMsg(r,src,true)+'</p>'};
 const show=(word,r,src)=>{last=[word,r||{},src];refresh()};
 out.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.w!=null)insert(b.dataset.w);else if(b.dataset.s!=null)toggleFav(b.dataset.s,b.dataset.for);else if(b.dataset.l!=null)addLine(b.dataset.l)});
@@ -447,46 +628,64 @@ const dmGet=async(params,signal)=>{const r=await fetch(DATAMUSE+'?'+new URLSearc
 const knownSyl=new Map();
 // common, singable words first: Datamuse tags each word with its frequency per million words ("f:12.3")
 const freq=x=>{const t=(x.tags||[]).find(t=>typeof t==='string'&&t.startsWith('f:'));return t?parseFloat(t.slice(2))||0:0};
-const datamuse=async(text,signal)=>{const w=lastWord(text).toLowerCase();if(!w)return{};
- const[rhy,nry]=await Promise.all([dmGet({rel_rhy:w},signal),dmGet({rel_nry:w},signal)]);
- const clean=a=>a.filter(x=>x&&typeof x.word==='string'&&/^[a-z' -]+$/i.test(x.word)&&x.word.toLowerCase()!==w);
- const R=clean(rhy),N=clean(nry);
- for(const x of[...R,...N])if(Number.isInteger(x.numSyllables))knownSyl.set(x.word,x.numSyllables);
+// What to find: rhymes or words with a similar meaning, optionally steered toward the song's topic
+const topicOf=()=>String(cs()?.topic||'').trim();
+const dmClean=(a,w)=>a.filter(x=>x&&typeof x.word==='string'&&/^[a-z' -]+$/i.test(x.word)&&x.word.toLowerCase()!==w);
+const dmKeep=a=>{for(const x of a)if(Number.isInteger(x.numSyllables))knownSyl.set(x.word,x.numSyllables);return a};
+const datamuse=async(text,signal,o={})=>{const topic=o.topic||'';
+ if(o.kind==='ml'){const q=text.toLowerCase();
+  const M=dmKeep(dmClean(await dmGet(topic?{ml:q,topics:topic}:{ml:q},signal),q));
+  // Datamuse ranks by closeness of meaning; drop the rarest words so the list stays singable
+  return{similar:M.filter(x=>freq(x)>=0.3||!x.tags).slice(0,40).map(x=>x.word)}}
+ const w=lastWord(text).toLowerCase();if(!w)return{};
+ // with a topic, Datamuse ranks the rhymes closest to it first
+ const[rhy,nry,tr]=await Promise.all([dmGet({rel_rhy:w},signal),dmGet({rel_nry:w},signal),topic?dmGet({rel_rhy:w,topics:topic},signal):[]]);
+ const R=dmKeep(dmClean(rhy,w)),N=dmKeep(dmClean(nry,w));
+ const T=dmKeep(dmClean(tr,w)).filter(x=>freq(x)>=1).map(x=>x.word).slice(0,12);
  const common=a=>[...a].sort((p,q)=>freq(q)-freq(p)).map(x=>x.word);
- return{perfect:common(R.filter(x=>!/\s/.test(x.word)&&(x.numSyllables||1)<=2)).slice(0,16),
+ return{topic:T,perfect:common(R.filter(x=>!/\s/.test(x.word)&&(x.numSyllables||1)<=2)).slice(0,16),
   near:common(N).slice(0,14),
   multi:common(R.filter(x=>/\s/.test(x.word)||(x.numSyllables||1)>=3)).slice(0,12)}};
-// One lookup for the side panel, the slide-up panel and the keyboard bar. Good answers are cached per word.
+// One lookup for the side panel, the slide-up panel and the keyboard bar. Good answers are cached.
 const rhymeCache=new Map();
-const getRhymes=async(text,signal)=>{
- text=String(text||'').trim();const isPhrase=/\s/.test(text);const k=(claude?'c:':'d:')+text.toLowerCase();
+const getRhymes=async(text,signal,o={})=>{
+ text=String(text||'').trim();const isPhrase=/\s/.test(text);
+ const K=o.kind||kind,topic=o.topic??topicOf();
+ const k=[claude?'c':'d',K,topic.toLowerCase(),text.toLowerCase()].join('|');
  if(rhymeCache.has(k))return rhymeCache.get(k);
+ const about=topic?` · about “${topic}”`:'';
  let res;
  if(claude){
   const s=cs();
-  const prompt=`You are a rhyming assistant for a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}".
-Target ${isPhrase?'phrase':'word'}: "${text}"
+  const ctxt=`a songwriter writing a ${$('style').value} song titled "${s?.title||'Untitled'}"${topic?` about "${topic}"`:''}.
 Lyrics so far (for context, mood and meter):
 """
 ${ta.value}
-"""
-Return ONLY JSON: {"perfect":[up to 12 single words that perfectly rhyme with the ${isPhrase?'last stressed sound of the phrase':'word'}],"near":[up to 10 slant/near rhymes],"multi":[up to 8 multi-syllable or multi-word rhymes that match ${isPhrase?'the rhythm of the whole phrase':'the word'}],"lines":[4 fresh lyric lines in the style and mood of the song that end on a rhyme for it and roughly match the syllable count of the line it sits in]}.
+"""`;
+  const prompt=K==='ml'
+   ?`You are a thesaurus for ${ctxt}
+Return ONLY JSON: {"similar":[up to 30 singable words or short phrases that mean about the same as "${text}" in this song, closest first]}.`
+   :`You are a rhyming assistant for ${ctxt}
+Target ${isPhrase?'phrase':'word'}: "${text}"
+Return ONLY JSON: {${topic?`"topic":[up to 10 words that rhyme with it and relate to "${topic}"],`:''}"perfect":[up to 12 single words that perfectly rhyme with the ${isPhrase?'last stressed sound of the phrase':'word'}],"near":[up to 10 slant/near rhymes],"multi":[up to 8 multi-syllable or multi-word rhymes that match ${isPhrase?'the rhythm of the whole phrase':'the word'}],"lines":[4 fresh lyric lines in the style and mood of the song that end on a rhyme for it and roughly match the syllable count of the line it sits in]}.
 Prefer singable, natural words; avoid obscure ones and avoid repeating the target.`;
-  try{const r=await claude.json(prompt,{signal,modelTier:'quick'});res={r:r&&typeof r==='object'?r:{},src:'Suggestions by Claude'}}
+  try{const r=await claude.json(prompt,{signal,modelTier:'quick'});res={r:r&&typeof r==='object'?r:{},src:'Suggestions by Claude'+about}}
   catch(e){if(e?.name==='AbortError')throw e;if(e?.code==='not_granted'){claude=null;drawSeg()}
-   return{r:{perfect:localRhymes(lastWord(text))},src:e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list'}}}
+   return{r:K==='ml'?{}:{perfect:localRhymes(lastWord(text))},src:e?.code==='rate_limited'?'Claude is busy, showing the built-in word list':'Claude unavailable, showing the built-in word list'}}}
  else{
-  try{const r=await datamuse(text,signal);res={r,src:isPhrase?`Rhymes for “${lastWord(text)}”, from Datamuse`:'Rhymes from Datamuse'}}
-  catch(e){if(e?.name==='AbortError'||signal?.aborted)throw e;return{r:{perfect:localRhymes(lastWord(text))},src:'Offline · showing the built-in word list'}}}
- rhymeCache.set(k,res);return res};
-const SKEL=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
-const ask=async text=>{
- text=String(text||'').trim();if(!text)return;$('q').value=text;if(filter==='Saved'||(filter==='Lines'&&!claude))filter='All';if(phone())pane('rhymes');
+  try{const r=await datamuse(text,signal,{kind:K,topic});
+   res={r,src:(K==='ml'?`Words that mean about the same, from Datamuse`:isPhrase?`Rhymes for “${lastWord(text)}”, from Datamuse`:'Rhymes from Datamuse')+about}}
+  catch(e){if(e?.name==='AbortError'||signal?.aborted)throw e;
+   return K==='ml'?{r:{},src:'Offline · similar meanings need a connection'}:{r:{perfect:localRhymes(lastWord(text))},src:'Offline · showing the built-in word list'}}}
+ rhymeCache.set(k,res);return res};const SKEL=`<h3 class="g">Perfect rhymes</h3><div class="chips">${[70,54,88,62,76,50].map(w=>`<span class="sk" style="width:${w}px"></span>`).join('')}</div>`;
+let lastAsk='';
+const ask=async(text,stay)=>{
+ text=String(text||'').trim();if(!text)return;lastAsk=text;$('q').value=text;if(filter==='Saved'||(filter==='Lines'&&!claude)||(kind==='ml'&&filter!=='All'))filter='All';if(phone()&&!stay)pane('rhymes');
  ctrl?.abort();ctrl=new AbortController();const signal=ctrl.signal;last=null;drawSeg();
  tg.textContent=text;st.textContent='Finding rhymes…';out.innerHTML=SKEL;
  try{const{r,src}=await getRhymes(text,signal);if(!signal.aborted)show(text,r,src)}catch{}};
 $('f').addEventListener('submit',e=>{e.preventDefault();ask($('q').value)});
-$('last').onclick=()=>{const L=ta.value.split('\n').filter(l=>l.trim());ask(lastWord(L[L.length-1]||''))};
+$('last').onclick=()=>{const L=ta.value.split('\n').filter(l=>l.trim()&&!isHead(l));ask(lastWord(L[L.length-1]||''))};
 const pickWord=()=>{const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;
  if(e>s){const t=v.slice(s,e).trim();return t.length<60?t:''}
  let a=s,b=s;while(a>0&&/[A-Za-z']/.test(v[a-1]))a--;while(b<v.length&&/[A-Za-z']/.test(v[b]))b++;return v.slice(a,b)};
@@ -501,21 +700,23 @@ const cap=(w,like)=>/^[A-Z]/.test(like)&&/^[a-z]/.test(w)?w[0].toUpperCase()+w.s
 const setTapMode=m=>{tapMode=m;$('mRep').setAttribute('aria-pressed',String(m==='rep'));$('mAdd').setAttribute('aria-pressed',String(m==='add'));$('mRep').textContent=ctx?`Replace “${ctx.word}”`:'Replace word'};
 $('mRep').onclick=()=>setTapMode('rep');$('mAdd').onclick=()=>setTapMode('add');
 const sheetPad=()=>document.documentElement.style.setProperty('--sheetH',$('sheet').hidden?'0px':$('sheet').offsetHeight+'px');
-const showLine=i=>requestAnimationFrame(()=>{const sc=scroller(),top=sc.getBoundingClientRect().top+16+i*32-sc.scrollTop;
+const showLine=i=>requestAnimationFrame(()=>{const sc=scroller(),top=sc.getBoundingClientRect().top+rowTop(i)-sc.scrollTop,h=(rowH[i]||32)+8;
  const limit=$('sheet').hidden?sc.getBoundingClientRect().bottom:$('sheet').getBoundingClientRect().top;
- if(top+40>limit)sc.scrollTop+=top+40-limit;else if(top<sc.getBoundingClientRect().top)sc.scrollTop-=sc.getBoundingClientRect().top-top+8});
-const openSheet=async(c,m)=>{ctx=c;setTapMode(m||'rep');$('shWord').textContent=c.word;$('shLine').textContent='· line '+(c.i+1);
+ if(top+h>limit)sc.scrollTop+=top+h-limit;else if(top<sc.getBoundingClientRect().top)sc.scrollTop-=sc.getBoundingClientRect().top-top+8});
+const openSheet=async(c,m)=>{ctx=c;setTapMode(m||'rep');$('shWord').textContent=c.word;$('shTitle').firstChild.textContent=kind==='ml'?'Similar to ':'Rhymes for ';$('shLine').textContent='· line '+(c.i+1);
  $('sheet').hidden=false;updateBar();draw();
+ const off=$('gutIn').querySelector(`[data-i="${c.i}"] .off`);if(off)$('shLine').textContent+=' · '+off.title.replace(/, which.*/,'');
  $('words').querySelector('.wd.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
  shCtrl?.abort();shCtrl=new AbortController();const sig=shCtrl.signal;shRes=null;$('shStatus').textContent='Finding rhymes…';$('shOut').innerHTML=SKEL;sheetPad();showLine(c.i);
  try{const{r,src}=await getRhymes(c.word,sig);if(sig.aborted)return;shRes={word:c.word,r};$('shStatus').textContent=src;renderSheet();showLine(c.i)}catch{}};
 const closeSheet=()=>{if($('sheet').hidden&&!ctx)return;shCtrl?.abort();$('sheet').hidden=true;ctx=null;shRes=null;sheetPad();draw();updateBar()};
 const renderSheet=()=>{if(!shRes||$('sheet').hidden)return;const{word,r}=shRes;
- const grp=(t,a)=>{a=arr(a);return a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
+ const grp=(t,a)=>{a=arr(a).filter(sylOK);return a.length?`<h3 class="g">${t} <span>${a.length}</span></h3><div class="chips">${a.map(x=>chip(x,word)).join('')}</div>`:''};
  const ls=arr(r.lines);
- $('shOut').innerHTML=(grp('Perfect rhymes',r.perfect)+grp('Near rhymes',r.near)+grp('Multi-syllable',r.multi)
+ const tp=topicOf();
+ $('shOut').innerHTML=(grp(`Rhymes about <em>${esc(tp)}</em>`,r.topic)+grp('Similar meaning',r.similar)+grp('Perfect rhymes',r.perfect)+grp('Near rhymes',r.near)+grp('Multi-syllable',r.multi)
   +(ls.length?`<h3 class="g">Line ideas <span>${ls.length}</span></h3><ul class="lines">${ls.map(x=>`<li><q>${esc(x)}</q><small>${lineSyl(x)} syl</small><button type="button" class="sm" data-l="${esc(x)}">Add below</button></li>`).join('')}</ul>`:''))
-  ||'<p class="empty">No rhymes found for this word.</p>';sheetPad()};
+  ||'<p class="empty">'+noneMsg(r,$('shStatus').textContent)+'</p>';sheetPad()};
 const edit=(a,b,text)=>{hist.push(ta.value);ta.value=ta.value.slice(0,a)+text+ta.value.slice(b);change({lyrics:ta.value})};
 const applyRhyme=w=>{if(!ctx||!cs())return;
  // the lyrics may have changed since the panel opened: only edit if the word is still where it was
@@ -529,11 +730,25 @@ $('shOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.w!=null)applyRhyme(b.dataset.w);else if(b.dataset.s!=null)toggleFav(b.dataset.s,b.dataset.for);else if(b.dataset.l!=null)addBelow(b.dataset.l)});
 $('shX').onclick=closeSheet;
 let dragY=null;
-$('grab').addEventListener('pointerdown',e=>{dragY=e.clientY;$('grab').setPointerCapture(e.pointerId)});
-$('grab').addEventListener('pointermove',e=>{if(dragY!=null)$('sheet').style.transform=`translateY(${Math.max(0,e.clientY-dragY)}px)`});
-$('grab').addEventListener('pointerup',e=>{if(dragY==null)return;const dy=e.clientY-dragY;dragY=null;$('sheet').style.transform='';if(dy>70)closeSheet()});
-$('grab').addEventListener('pointercancel',()=>{dragY=null;$('sheet').style.transform=''});
+// swipe the panel down by its handle or its title row
+const dragZone=t=>t.closest('#grab')||(t.closest('.shHead')&&!t.closest('button'));
+$('sheet').addEventListener('pointerdown',e=>{if(!dragZone(e.target))return;dragY=e.clientY;$('sheet').setPointerCapture(e.pointerId)});
+$('sheet').addEventListener('pointermove',e=>{if(dragY!=null)$('sheet').style.transform=`translateY(${Math.max(0,e.clientY-dragY)}px)`});
+$('sheet').addEventListener('pointerup',e=>{if(dragY==null)return;const dy=e.clientY-dragY;dragY=null;$('sheet').style.transform='';if(dy>70)closeSheet()});
+$('sheet').addEventListener('pointercancel',()=>{dragY=null;$('sheet').style.transform=''});
 addEventListener('resize',()=>{sheetPad();updateBar()});
+
+// Rhymes / Similar meaning, syllable filter and song topic: shared by the side panel and the slide-up panel
+const rerun=()=>{if(lastAsk&&filter!=='Saved')ask(lastAsk,true);if(ctx&&!$('sheet').hidden)openSheet(ctx,tapMode);barWord='';updateBar()};
+const setKind=k=>{if(k===kind)return;kind=k;document.querySelectorAll('.kind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+ $('q').placeholder=k==='ml'?'Word or phrase to replace':'Word or phrase';if(k==='ml'&&filter!=='Saved')filter='All';drawSeg();rerun()};
+const setSyl=n=>{sylF=n;document.querySelectorAll('.sylf button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));refresh();renderSheet()};
+document.addEventListener('click',e=>{const k=e.target.closest('.kind button');if(k)setKind(k.dataset.k);const s=e.target.closest('.sylf button');if(s)setSyl(+s.dataset.n)});
+let topicTimer=null;
+const setTopic=()=>{clearTimeout(topicTimer);const v=$('topic').value.trim();if(!cs()||v===topicOf())return;change({topic:v});rerun()};
+$('topic').addEventListener('input',()=>{clearTimeout(topicTimer);topicTimer=setTimeout(setTopic,700)});
+$('topic').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setTopic();$('topic').blur()}});
+$('topic').addEventListener('change',setTopic);
 
 // rhyme bar above the phone keyboard: rhymes for the line above, so you can write toward them
 let barIdx=0,barLine=-1,barTimer=null,barCtrl=null,barWord='';
@@ -551,8 +766,9 @@ const updateBar=()=>{const bar=$('rbar');
  const t=c[barIdx%c.length];$('rbT').innerHTML=`${esc(t.lab)}: <b>${esc(t.w)}</b>`;$('rbT').disabled=c.length<2;
  if(t.w===barWord)return;barWord=t.w;clearTimeout(barTimer);$('rbC').innerHTML='<span class="none">Finding rhymes…</span>';
  barTimer=setTimeout(async()=>{barCtrl?.abort();barCtrl=new AbortController();const sig=barCtrl.signal,w=t.w;
-  try{const{r}=await getRhymes(w,sig);if(sig.aborted||barWord!==w)return;
-   const list=[...arr(r.perfect),...arr(r.near)].filter((x,k,a)=>a.indexOf(x)===k).slice(0,24);
+  try{const{r}=await getRhymes(w,sig,{kind:'rhy'});if(sig.aborted||barWord!==w)return;
+   const tp=arr(r.topic);
+   const list=[...tp,...arr(r.perfect),...arr(r.near)].filter((x,k,a)=>a.indexOf(x)===k).slice(0,24);
    $('rbC').innerHTML=list.length?list.map(x=>`<button type="button" data-w="${esc(x)}">${esc(x)}<small>${sylW(x)}</small></button>`).join(''):'<span class="none">No rhymes found</span>';$('rbC').scrollLeft=0}catch{}},250)};
 // keep the keyboard open when tapping the bar
 $('rbar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
@@ -566,9 +782,9 @@ window.visualViewport?.addEventListener('resize',placeBar);window.visualViewport
 // incoming data from whichever store is in use
 const applySongs=(list,complete)=>{const seen=new Set();
  for(const v of list){if(!v||!v.id||v.id==='lists')continue;seen.add(v.id);local.delete(v.id);const s=songs.get(v.id);
-  if(!s){songs.set(v.id,{id:v.id,title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});continue}
+  if(!s){songs.set(v.id,{id:v.id,title:v.title,style:v.style,lyrics:v.lyrics,topic:v.topic||'',versions:cleanVersions(v.versions),updated:v.updated});continue}
   if(pend===v.id)continue;
-  const lyr=v.lyrics!==s.lyrics;Object.assign(s,{title:v.title,style:v.style,lyrics:v.lyrics,updated:v.updated});
+  const lyr=v.lyrics!==s.lyrics;Object.assign(s,{title:v.title,style:v.style,lyrics:v.lyrics,topic:v.topic||'',versions:cleanVersions(v.versions),updated:v.updated});
   if(v.id===cur){if(lyr&&document.activeElement!==ta){ta.value=s.lyrics||'';draw()}if(document.activeElement!==$('title'))$('title').value=s.title||'';$('style').value=s.style||'Pop'}}
  if(complete)for(const id of[...songs.keys()])if(!seen.has(id)&&!local.has(id)&&id!==pend)songs.delete(id);
  const was=loaded;if(complete||seen.size)loaded=true;
